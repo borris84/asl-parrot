@@ -48,6 +48,7 @@ add_executable(asl-parrot
   amp-core/src/LineParrot.cpp
   amp-core/src/SubAudibleDetector.cpp
   amp-core/src/ParrotSummary.cpp
+  amp-core/src/WavArchive.cpp
   amp-core/src/RegisterTask.cpp
   amp-core/src/StatsTask.cpp
   amp-core/src/ManagerTask.cpp

@@ -81,6 +81,12 @@ lists of phrases to pick from at random ("Your audio level is a little high.",
 "Playback" first. It also waits a configurable time after it starts transmitting 
 before it speaks (`AMP_PARROT_SPEAK_DELAY_MS`, default 500 ms) for radios that need a 
 moment to key up. See [docs/parrot-summary.md](docs/parrot-summary.md).
+* Can archive the audio that callers send to the parrot (not what the parrot plays
+back): a WAV file for each transmission, at the sampling rate of the caller's CODEC (8, 16 
+or 48 kHz), named `YYYY-MM-DD-HH-MM-SS-NODE.wav` where NODE is the node number, or 
+the call sign for an app. Off by default: `AMP_PARROT_ARCHIVE=ON`, and 
+`AMP_PARROT_ARCHIVE_DIR` (default `/var/lib/asl-parrot/archive`). The files are 
+never deleted, so keep an eye on the disk.
 * Supports a pre-recorded program mode.
 * Accepts connections from apps (RepeaterPhone, DVSwitch Mobile, etc.) that use 
 [AllStarLink App Authentication](https://github.com/AllStarLink/Standards/blob/main/ASL002-App_Authentication.md)

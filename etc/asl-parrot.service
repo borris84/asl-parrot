@@ -11,6 +11,8 @@ RestartSec=1
 User=asl-parrot
 # /run/asl-parrot holds the control socket that amp-rx uses
 RuntimeDirectory=asl-parrot
+# /var/lib/asl-parrot, where the archive of caller audio goes if it is turned on
+StateDirectory=asl-parrot
 EnvironmentFile=/etc/asl-parrot.env
 ExecStart=/usr/bin/asl-parrot
 WorkingDirectory=/usr/bin

@@ -171,6 +171,12 @@ int main(int argc, const char** argv) {
     }
     bridge10.setParrotSummaryFile(getenv("AMP_PARROT_SUMMARY_FILE"));
 
+    // Archive of the audio that callers send to the parrot (off unless this is on)
+    if (getenv("AMP_PARROT_ARCHIVE") != 0 && strcmp(getenv("AMP_PARROT_ARCHIVE"), "ON") == 0) {
+        bridge10.setParrotArchive(getenv("AMP_PARROT_ARCHIVE_DIR") != 0 && getenv("AMP_PARROT_ARCHIVE_DIR")[0] != 0 ?
+            getenv("AMP_PARROT_ARCHIVE_DIR") : "/var/lib/asl-parrot/archive");
+    }
+
     // Saying when there is a PL tone or DCS code in a recording (on by default)
     if (getenv("AMP_PARROT_TONE_DETECT") != 0 && strcmp(getenv("AMP_PARROT_TONE_DETECT"), "OFF") == 0) {
         bridge10.setParrotToneDetect(false);
