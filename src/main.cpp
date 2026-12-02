@@ -162,6 +162,15 @@ int main(int argc, const char** argv) {
     bridge10.setLocalNodeNumber(getenv("AMP_NODE0_NUMBER"));
     bridge10.setStats(&statsCounters);
 
+    // What the parrot says after a recording, and how long it waits before it 
+    // speaks. The file is read again when it changes.
+    if (getenv("AMP_PARROT_SPEAK_DELAY_MS") != 0 && getenv("AMP_PARROT_SPEAK_DELAY_MS")[0] != 0) {
+        const int ms = atoi(getenv("AMP_PARROT_SPEAK_DELAY_MS"));
+        bridge10.setParrotSpeakDelayMs(ms < 0 ? 0 : (unsigned)ms);
+        log.info("Parrot waits %d ms before it speaks", ms < 0 ? 0 : ms);
+    }
+    bridge10.setParrotSummaryFile(getenv("AMP_PARROT_SUMMARY_FILE"));
+
     // Saying when there is a PL tone or DCS code in a recording (on by default)
     if (getenv("AMP_PARROT_TONE_DETECT") != 0 && strcmp(getenv("AMP_PARROT_TONE_DETECT"), "OFF") == 0) {
         bridge10.setParrotToneDetect(false);

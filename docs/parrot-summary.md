@@ -1,0 +1,93 @@
+# Customizing What The Parrot Says
+
+After a caller stops talking the parrot says something about the recording and
+then plays the recording back. All of that can be changed with a small JSON file:
+the words, the order, where the recording goes, and a list of phrases to pick
+from at random so that it sounds less like a machine. The file is named in
+`AMP_PARROT_SUMMARY_FILE` (`/etc/asl-parrot.env`). It is read again whenever it 
+is saved, so you can try things without restarting the parrot. If there is a 
+mistake in it the parrot logs what it is, and keeps using the last good version 
+(or the built-in wording). `etc/parrot-summary.example.json` is a full example.
+
+Without a file the parrot says, for example, "Peak is minus 12db, Average is
+minus 17db. Level is good." and plays the recording back. (It no longer says
+"Playback" first, unless you ask for it as shown below.)
+
+## The file
+
+    {
+      "gapMs": 500,
+      "summary": "{measurements} {level} {tone} {audio}",
+      "blocks": {
+        "level.high": [ "Your audio level is a little high.", "Yeah, that's definitely high." ],
+        "level.veryHigh": [ "OOF! That's way too loud." ],
+        "hello": "Okay, let's take a look."
+      }
+    }
+
+* `summary` is what is said, in order. This is the one to change to rearrange 
+  things. It can also be a list, and one of them is picked each time.
+* `blocks` are the pieces that the summary is made of. Each is a phrase, or a list
+  of phrases to pick one from (never the same one twice in a row). A phrase can 
+  use other blocks and the values below. You can change the built-in blocks or add
+  your own.
+* `gapMs` is the pause between the speech and the recording (default 500).
+
+## What can go in a phrase
+
+Anything in `{braces}` is replaced:
+
+| Name | What it is |
+|---|---|
+| `{audio}` | **The caller's recording is played here.** If the summary doesn't have it, it's played at the end. |
+| `{pause}`, `{pause:1500}` | A pause: `gapMs`, or that many milliseconds. |
+| `{level}` | A phrase for how loud it was, from the blocks `level.veryHigh`, `level.high`, `level.good`, `level.low` and `level.veryLow`. (The levels are judged with `AMP_PARROT_LEVEL_THRESHOLDS`. If that isn't set `{level}` says nothing.) |
+| `{measurements}` | "Peak is minus 12db, Average is minus 17db." Made of `{peak}` and `{average}`, which can be used alone. |
+| `{tone}` | The PL tone and DCS code report, if there was one. Made of `{pl}` and `{dcs}`. |
+| any block | The block of that name. |
+| `{peak_db}`, `{average_db}` | "minus 12db", "less than minus 40db", "0db" |
+| `{level_name}` | "very high", "high", "good", "low", "very low" |
+| `{pl_hz}`, `{pl_db}` | The PL tone's frequency ("100 point 0") and level |
+| `{dcs_code}`, `{dcs_inverted}`, `{dcs_db}` | The DCS code ("0 2 3"), ", inverted" or nothing, and its level |
+| `{node}` | The caller's node number, a digit at a time ("6 1 0 5 7") |
+| `{{` and `}}` | A `{` or `}` in the text |
+
+A phrase that uses something there isn't (like `{pl_hz}` when there was no PL
+tone) says nothing at all, so a block can be left out when it doesn't apply. A 
+block that isn't in the summary is never said: that's how the word "playback" can 
+be put back if you want it:
+
+    { "blocks": { "playback": "Here's what you sounded like." },
+      "summary": "{measurements} {level} {tone} {playback} {audio}" }
+
+## Examples
+
+The level report first, then the recording, then the numbers, and a tone report 
+before anything:
+
+    { "summary": "{tone} {level} {audio} {measurements}" }
+
+The recording first, a second of quiet, then everything else:
+
+    { "summary": "{audio}{pause:1000}{level} {measurements} {tone}" }
+
+Different ways of saying how loud it was:
+
+    { "blocks": {
+        "level.veryHigh": [ "OOF! That's way too loud.", "Whoa, way too hot." ],
+        "level.high": [ "Your audio level is a little high.", "Yeah, that's definitely high." ],
+        "level.good": [ "That sounds about right.", "Nice. Good level." ],
+        "level.low": [ "A little quiet. Maybe turn it up a bit." ],
+        "level.veryLow": [ "I can barely hear you. That's very low." ] } }
+
+## How long it waits before it speaks
+
+Some radios need a moment to key up and lose the first words of whatever is 
+sent. The parrot waits `AMP_PARROT_SPEAK_DELAY_MS` milliseconds (default 500) 
+after it starts transmitting before it says (or plays) anything. This applies to 
+the greeting and the summary alike. If the first words of the parrot's reply 
+are being cut off, make it longer.
+
+Everything that is said after a recording is made before any of it is played, so
+the transmission is one continuous stretch even when speech and the recording
+are mixed in any order (a radio would unkey in a gap).

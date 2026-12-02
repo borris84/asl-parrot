@@ -74,6 +74,13 @@ through; a DCS code that is sent with the opposite polarity is reported as the c
 it looks like (023 inverted is the same signal as 047); a PL tone has to be within 
 roughly 10 dB of the voice peak to be found under it; and mains hum isn't reported 
 as a tone. `AMP_PARROT_TONE_DETECT=OFF` turns it off.
+* What the parrot says after a recording can be changed completely: the words, the order 
+(the level report, the recording, the dB measurements, the tone report, in any order), 
+lists of phrases to pick from at random ("Your audio level is a little high.", 
+"Yeah, that's definitely high."...) and where the recording is played. It no longer says 
+"Playback" first. It also waits a configurable time after it starts transmitting 
+before it speaks (`AMP_PARROT_SPEAK_DELAY_MS`, default 500 ms) for radios that need a 
+moment to key up. See [docs/parrot-summary.md](docs/parrot-summary.md).
 * Supports a pre-recorded program mode.
 * Accepts connections from apps (RepeaterPhone, DVSwitch Mobile, etc.) that use 
 [AllStarLink App Authentication](https://github.com/AllStarLink/Standards/blob/main/ASL002-App_Authentication.md)

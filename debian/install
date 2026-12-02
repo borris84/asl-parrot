@@ -3,3 +3,4 @@ etc/asl-parrot.service etc
 etc/en_US-amy-low.onnx etc
 etc/en_US-amy-low.onnx.json etc
 etc/espeak-ng-data etc
+etc/parrot-summary.example.json etc

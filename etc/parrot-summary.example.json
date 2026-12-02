@@ -1,0 +1,29 @@
+{
+  "gapMs": 500,
+  "summary": "{measurements} {level} {tone} {audio}",
+  "blocks": {
+    "level.veryHigh": [
+      "OOF! That's way too loud.",
+      "Whoa. That is way too hot. Turn it down.",
+      "Level is very high."
+    ],
+    "level.high": [
+      "Your audio level is a little high.",
+      "Yeah, that's definitely high.",
+      "A bit hot there."
+    ],
+    "level.good": [
+      "That sounds about right.",
+      "Nice. Your level is good.",
+      "Level is good."
+    ],
+    "level.low": [
+      "Your audio is a little low.",
+      "A little quiet. Maybe turn it up a bit."
+    ],
+    "level.veryLow": [
+      "I can barely hear you. That's very low.",
+      "Level is very low."
+    ]
+  }
+}
