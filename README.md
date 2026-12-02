@@ -63,6 +63,17 @@ counted separately, so two callers who each talk for 10 seconds at the same time
 add 20 seconds of TX time and two key-ups. A kerchunk is a transmission under half 
 a second, a time out is a session that hit the session limit, and the commands are 
 the DTMF commands that were carried out.
+* Tells the caller when their audio has a PL tone (CTCSS) or a DCS code under it, and
+which one. A tone or code that leaks through is often the loudest thing in the 
+recording and makes the peak and average levels read high, so the parrot says, 
+for example, "PL tone detected, 100 point 0 hertz, at minus 25db" or "DCS code 
+detected, 0 2 3, at minus 25db" after the levels (and logs it). It finds any of 
+the 50 standard PL tones (to about 0.1 Hz) and the 83 standard DCS codes. 
+Notes: DCS is only there to be found if the audio path lets sub-300 Hz audio 
+through; a DCS code that is sent with the opposite polarity is reported as the code
+it looks like (023 inverted is the same signal as 047); a PL tone has to be within 
+roughly 10 dB of the voice peak to be found under it; and mains hum isn't reported 
+as a tone. `AMP_PARROT_TONE_DETECT=OFF` turns it off.
 * Supports a pre-recorded program mode.
 * Accepts connections from apps (RepeaterPhone, DVSwitch Mobile, etc.) that use 
 [AllStarLink App Authentication](https://github.com/AllStarLink/Standards/blob/main/ASL002-App_Authentication.md)

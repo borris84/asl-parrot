@@ -162,6 +162,12 @@ int main(int argc, const char** argv) {
     bridge10.setLocalNodeNumber(getenv("AMP_NODE0_NUMBER"));
     bridge10.setStats(&statsCounters);
 
+    // Saying when there is a PL tone or DCS code in a recording (on by default)
+    if (getenv("AMP_PARROT_TONE_DETECT") != 0 && strcmp(getenv("AMP_PARROT_TONE_DETECT"), "OFF") == 0) {
+        bridge10.setParrotToneDetect(false);
+        log.info("PL tone / DCS detection is off");
+    }
+
     // The socket that scripts use to ask this node questions (amp-rx)
     amp::NodeControl control(log, getenv("AMP_NODE0_NUMBER") ? getenv("AMP_NODE0_NUMBER") : "", 
         statsCounters);
