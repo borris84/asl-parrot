@@ -29,6 +29,13 @@ every 100ms up to 4 kHz (8K CODECs), 8 kHz (16K CODECs) or 20 kHz
 (48K CODECs such as Opus).
 * DTMF 2 generates a fixed 440 Hz tone, 0.5 amplitude, 5 seconds. 
 * DTMF 3 generate 5 seconds of white noise.
+* DTMF 0 joins the listen channel (when `AMP_PARROT_LISTEN=ON`): you hear every
+parrot session (the parrot's output and each caller's live audio) and the other
+listeners, and can talk to the other listeners but not to the parrot callers. 
+The parrot audio is ducked (`AMP_PARROT_LISTEN_DUCK_DB`, default 20 dB) while 
+a listener talks. There is no session limit on the listen channel.
+* Parrot sessions end after `AMP_PARROT_SESSION_LIMIT_SEC` (default 120 seconds, 
+0 = no limit).
 * Supports a pre-recorded program mode.
 * Accepts connections from apps (RepeaterPhone, DVSwitch Mobile, etc.) that use 
 [AllStarLink App Authentication](https://github.com/AllStarLink/Standards/blob/main/ASL002-App_Authentication.md)

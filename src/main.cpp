@@ -155,6 +155,29 @@ int main(int argc, const char** argv) {
     amp::BridgeCall::initializeWhiteNoise();
     bridge10.setLocalNodeNumber(getenv("AMP_NODE0_NUMBER"));
 
+    // Parrot session limit, in seconds (0 = no limit)
+    if (getenv("AMP_PARROT_SESSION_LIMIT_SEC") != 0 && getenv("AMP_PARROT_SESSION_LIMIT_SEC")[0] != 0) {
+        const unsigned sec = (unsigned)atoi(getenv("AMP_PARROT_SESSION_LIMIT_SEC"));
+        bridge10.setParrotSessionLimitMs(sec * 1000);
+        if (sec == 0)
+            log.info("Parrot session limit: none");
+        else
+            log.info("Parrot session limit: %u seconds", sec);
+    }
+
+    // The parrot listen channel (DTMF 0): hears all parrot sessions
+    if (getenv("AMP_PARROT_LISTEN") != 0 && strcmp(getenv("AMP_PARROT_LISTEN"), "ON") == 0) {
+        const char* prompt = getenv("AMP_PARROT_LISTEN_PROMPT");
+        if (prompt == 0)
+            prompt = "Listen channel. You will hear all parrot sessions. "
+                "Other listeners can hear you.";
+        float duckDb = 20.0f;
+        if (getenv("AMP_PARROT_LISTEN_DUCK_DB") != 0)
+            duckDb = (float)atof(getenv("AMP_PARROT_LISTEN_DUCK_DB"));
+        bridge10.setParrotListen(true, prompt, duckDb);
+        log.info("Parrot listen channel enabled (DTMF 0), duck %.1f dB", duckDb);
+    }
+
     // Setup the IAX line
     // IMPORTANT: The directed POKE feature is turned on here!
     LineIAX2 iax2Channel1(log, traceLog, clock, LINE_ID_IAX, router, 0, 0, 
