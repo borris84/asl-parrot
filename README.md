@@ -47,6 +47,15 @@ and so on: the more callers, the closer to the centre. A limiter at -0.1 dBFS
 keeps the sum from clipping. Each stream stays connected: if the server goes 
 away it is retried quietly until it is back. Building needs `libmp3lame-dev` 
 and `libshout3-dev` (without them streaming is just left out).
+* Answers questions from scripts on the same machine, in the format of 
+`asterisk -rx` with app_rpt. `asl-parrot-rx "rpt show variables 61057"` prints the 
+`RPT_RXKEYED`, `RPT_TXKEYED`, `RPT_ETXKEYED`, `RPT_AUTOPATCHUP`, `RPT_LINKS`, 
+`RPT_NUMLINKS`, `RPT_ALINKS` and `RPT_NUMALINKS` variables (`RPT_RXKEYED` is 1 while any
+connection is transmitting to the node, `RPT_TXKEYED` while the node is sending audio 
+to any connection) and `asl-parrot-rx "rpt stats 61057"` prints the statistics 
+(key-ups, TX time, kerchunks, time outs, commands, connected nodes). Ex: 
+`asl-parrot-rx "rpt show variables 61057" | grep -q RPT_RXKEYED=1 && echo busy`. 
+It's a Unix socket (`AMP_CONTROL_SOCKET`, default `/run/asl-parrot/control.sock`).
 * Reports the same statistics to the ASL stats server as an ASL node does: 
 connected nodes, uptime, total key-ups, TX time, kerchunks, time outs, commands 
 run and the keyed state (`AMP_ASL_STAT_INTERVAL_SEC`, default 180). Each caller is 

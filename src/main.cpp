@@ -53,6 +53,7 @@
 #include "ManagerTask.h"
 #include "EventLoop.h"
 #include "Bridge.h"
+#include "NodeControl.h"
 #ifdef AMP_ICECAST
 #include "StreamService.h"
 #endif
@@ -160,6 +161,11 @@ int main(int argc, const char** argv) {
     amp::BridgeCall::initializeWhiteNoise();
     bridge10.setLocalNodeNumber(getenv("AMP_NODE0_NUMBER"));
     bridge10.setStats(&statsCounters);
+
+    // The socket that scripts use to ask this node questions (amp-rx)
+    amp::NodeControl control(log, getenv("AMP_NODE0_NUMBER") ? getenv("AMP_NODE0_NUMBER") : "", 
+        statsCounters);
+    control.startFromEnv("/run/asl-parrot/control.sock");
 
     // Icecast streams (AMP_ICECAST_<n>_*), if any are configured
 #ifdef AMP_ICECAST

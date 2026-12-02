@@ -119,6 +119,16 @@ target_include_directories(asl-parrot PRIVATE amp-core/src)
 target_link_libraries(asl-parrot -lcurl)
 target_link_libraries(asl-parrot -lopus)
 
+# Local control socket and the amp-rx command (the equivalent of 
+# "asterisk -rx" for scripts)
+target_sources(asl-parrot PRIVATE
+  amp-core/src/ControlServer.cpp
+  amp-core/src/NodeCommands.cpp
+  amp-core/src/NodeControl.cpp
+)
+add_executable(asl-parrot-rx amp-core/src/tools/amp-rx.cpp)
+target_compile_definitions(asl-parrot-rx PRIVATE AMP_RX_NAME="asl-parrot-rx" AMP_RX_SOCKET="/run/asl-parrot/control.sock")
+
 # Icecast streaming: MP3 (LAME) to an Icecast server (libshout). It's optional,
 # without these libraries the program builds but can't stream. On Debian: 
 # apt install libmp3lame-dev libshout3-dev
@@ -146,7 +156,7 @@ target_link_directories(asl-parrot PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/libpiper/
 target_link_libraries(asl-parrot -lpiper -lonnxruntime)
 
 # Installation 
-install(TARGETS asl-parrot RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/bin COMPONENT asl-parrot)
+install(TARGETS asl-parrot asl-parrot-rx RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/bin COMPONENT asl-parrot)
 
 # Files needed for Piper TTS
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/libpiper/libpiper.so DESTINATION ${CMAKE_INSTALL_PREFIX}/lib COMPONENT asl-parrot)
