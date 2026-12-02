@@ -24,7 +24,9 @@ properly).
 provide the results of the network test for an arbitrary node.
 * DTMF 1 generates an audio sweep pattern that is used for 
 testing/characterizing audio hardware. The sweep is preceded 
-by an FSK signal for synchronizing test devices. 
+by an FSK signal for synchronizing test devices. It steps 100 Hz 
+every 100ms up to 4 kHz (8K CODECs), 8 kHz (16K CODECs) or 20 kHz 
+(48K CODECs such as Opus).
 * DTMF 2 generates a fixed 440 Hz tone, 0.5 amplitude, 5 seconds. 
 * DTMF 3 generate 5 seconds of white noise.
 * Supports a pre-recorded program mode.
