@@ -32,7 +32,10 @@ every 100ms up to 4 kHz (8K CODECs), 8 kHz (16K CODECs) or 20 kHz
 * Supports a pre-recorded program mode.
 * Accepts connections from apps (RepeaterPhone, DVSwitch Mobile, etc.) that use 
 [AllStarLink App Authentication](https://github.com/AllStarLink/Standards/blob/main/ASL002-App_Authentication.md)
-(the `allstar-public` IAX user). Controlled by `AMP_IAX_APPAUTH` in `/etc/asl-parrot.env`.
+(the `allstar-public` IAX user). Controlled by `AMP_IAX_APPAUTH` in `/etc/asl-parrot.env`. 
+Apps whose token can't be validated are always rejected, as are app calls when 
+`AMP_IAX_APPAUTH` is off. Unregistered nodes are still answered when 
+`AMP_IAX_AUTHMODE=OPEN`.
 * CODECs: 16K linear (slin16), 8K linear (slin), G.711 μ-law, G.726 and optionally 
 G.722 (`AMP_CODEC_G722=ON`), Opus (`AMP_CODEC_OPUS=ON`) and 48K linear 
 (`AMP_CODEC_SLIN48=ON`, Ampersand peers only).
