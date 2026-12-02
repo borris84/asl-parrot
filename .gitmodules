@@ -12,7 +12,7 @@
 	url = https://github.com/borris84/amp-core.git
 [submodule "itu-g711-codec"]
 	path = itu-g711-codec
-	url = https://github.com/brucemack/itu-g711-codec.git
+	url = https://github.com/borris84/itu-g711-codec.git
 [submodule "cpp-httplib"]
 	path = cpp-httplib
 	url = https://github.com/yhirose/cpp-httplib.git
