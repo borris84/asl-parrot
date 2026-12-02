@@ -36,6 +36,17 @@ The parrot audio is ducked (`AMP_PARROT_LISTEN_DUCK_DB`, default 20 dB) while
 a listener talks. There is no session limit on the listen channel.
 * Parrot sessions end after `AMP_PARROT_SESSION_LIMIT_SEC` (default 120 seconds, 
 0 = no limit).
+* Streams all parrot sessions to one or more Icecast servers (`AMP_ICECAST_<n>_*` 
+in `/etc/asl-parrot.env`). The stream is every session mixed together: what each 
+caller says and what the parrot plays back to them. MP3, mono or stereo, at 
+48, 16 or 8 kHz and any bit rate, so you can send 16 kbps/8 kHz mono to 
+Broadcastify and 128 kbps stereo to your own server at the same time. In 
+stereo the first caller is in the centre, the second is 100% left, the third 
+100% right, the fourth 50% left, the fifth 50% right, then 33% left and right,
+and so on: the more callers, the closer to the centre. A limiter at -0.1 dBFS 
+keeps the sum from clipping. Each stream stays connected: if the server goes 
+away it is retried quietly until it is back. Building needs `libmp3lame-dev` 
+and `libshout3-dev` (without them streaming is just left out).
 * Supports a pre-recorded program mode.
 * Accepts connections from apps (RepeaterPhone, DVSwitch Mobile, etc.) that use 
 [AllStarLink App Authentication](https://github.com/AllStarLink/Standards/blob/main/ASL002-App_Authentication.md)
@@ -79,7 +90,7 @@ slower than installing the pre-packaged system, but it allows you to use the
 latest source code.
 
     # Make sure you have all the packages needed to build
-    sudo apt install -y cmake build-essential git xxd libasound2-dev libcurl4-gnutls-dev Libusb-1.0-0-dev emacs-nox
+    sudo apt install -y cmake build-essential git xxd libasound2-dev libcurl4-gnutls-dev Libusb-1.0-0-dev libopus-dev libmp3lame-dev libshout3-dev emacs-nox
     git clone https://github.com/Ampersand-ASL/asl-parrot.git
     cd asl-parrot
     git submodule update --init
@@ -93,7 +104,7 @@ latest source code.
 Making the package for the asl-parrot:
 
     # Requirements for build
-    sudo apt install debmake debhelper cmake build-essential git xxd libasound2-dev libcurl4-gnutls-dev Libusb-1.0-0-dev
+    sudo apt install debmake debhelper cmake build-essential git xxd libasound2-dev libcurl4-gnutls-dev Libusb-1.0-0-dev libopus-dev libmp3lame-dev libshout3-dev
     export ASL_PARROT_VERSION=1.14
     # Pull the source
     git clone https://github.com/Ampersand-ASL/asl-parrot.git

@@ -53,6 +53,9 @@
 #include "ManagerTask.h"
 #include "EventLoop.h"
 #include "Bridge.h"
+#ifdef AMP_ICECAST
+#include "StreamService.h"
+#endif
 #include "MultiRouter.h"
 #include "ThreadUtil.h"
 #include "MultiRouter.h"
@@ -154,6 +157,16 @@ int main(int argc, const char** argv) {
     router.addRoute(&bridge10, LINE_ID_BRIDGE);
     amp::BridgeCall::initializeWhiteNoise();
     bridge10.setLocalNodeNumber(getenv("AMP_NODE0_NUMBER"));
+
+    // Icecast streams (AMP_ICECAST_<n>_*), if any are configured
+#ifdef AMP_ICECAST
+    amp::StreamService streams(log);
+    if (streams.configureFromEnv("Ampersand Parrot") > 0)
+        bridge10.setTap(streams.tap());
+#else
+    if (getenv("AMP_ICECAST_1_HOST") != 0)
+        log.warn("Icecast streaming is not available in this build (needs libmp3lame and libshout)");
+#endif
 
     // Parrot session limit, in seconds (0 = no limit)
     if (getenv("AMP_PARROT_SESSION_LIMIT_SEC") != 0 && getenv("AMP_PARROT_SESSION_LIMIT_SEC")[0] != 0) {
