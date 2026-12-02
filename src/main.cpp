@@ -186,6 +186,16 @@ int main(int argc, const char** argv) {
         log.info("G.722 CODEC enabled");
         setCodecEnabled(CODECType::IAX2_CODEC_G722, true);
     }
+    // Optional 48K linear CODEC support (Ampersand peers only)
+    if (getenv("AMP_CODEC_SLIN48") != 0 && strcmp(getenv("AMP_CODEC_SLIN48"), "ON") == 0) {
+        log.info("SLIN48 CODEC enabled");
+        setCodecEnabled(CODECType::IAX2_CODEC_SLIN_48K, true);
+    }
+    // Optional Opus (fullband) CODEC support
+    if (getenv("AMP_CODEC_OPUS") != 0 && strcmp(getenv("AMP_CODEC_OPUS"), "ON") == 0) {
+        log.info("Opus CODEC enabled");
+        setCodecEnabled(CODECType::IAX2_CODEC_OPUS, true);
+    }
 
     // AllStarLink App Authentication (ASL002) so that apps (RepeaterPhone, 
     // DVSwitch Mobile, etc.) can connect using the "allstar-public" user.
