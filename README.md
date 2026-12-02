@@ -47,6 +47,13 @@ and so on: the more callers, the closer to the centre. A limiter at -0.1 dBFS
 keeps the sum from clipping. Each stream stays connected: if the server goes 
 away it is retried quietly until it is back. Building needs `libmp3lame-dev` 
 and `libshout3-dev` (without them streaming is just left out).
+* Reports the same statistics to the ASL stats server as an ASL node does: 
+connected nodes, uptime, total key-ups, TX time, kerchunks, time outs, commands 
+run and the keyed state (`AMP_ASL_STAT_INTERVAL_SEC`, default 180). Each caller is 
+counted separately, so two callers who each talk for 10 seconds at the same time 
+add 20 seconds of TX time and two key-ups. A kerchunk is a transmission under half 
+a second, a time out is a session that hit the session limit, and the commands are 
+the DTMF commands that were carried out.
 * Supports a pre-recorded program mode.
 * Accepts connections from apps (RepeaterPhone, DVSwitch Mobile, etc.) that use 
 [AllStarLink App Authentication](https://github.com/AllStarLink/Standards/blob/main/ASL002-App_Authentication.md)

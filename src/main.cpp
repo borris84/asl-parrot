@@ -81,6 +81,8 @@ using namespace std;
 using namespace kc1fsz;
 
 static const char* VERSION = "20260609.0";
+// What is reported to the ASL stats server (shared with the service thread)
+static amp::StatsCounters statsCounters;
 static const char* PUBLIC_USER = "radio";
 
 static void sigHandler(int sig);
@@ -117,7 +119,7 @@ int main(int argc, const char** argv) {
 
     // Get the service thread running. This handles registration,
     // status, and the monitor.
-    std::thread serviceThread(service_thread, &log, VERSION);
+    std::thread serviceThread(service_thread, &log, VERSION, &statsCounters);
 
     // Setup the message router
     threadsafequeue2<MessageCarrier> respQueue;
@@ -157,6 +159,7 @@ int main(int argc, const char** argv) {
     router.addRoute(&bridge10, LINE_ID_BRIDGE);
     amp::BridgeCall::initializeWhiteNoise();
     bridge10.setLocalNodeNumber(getenv("AMP_NODE0_NUMBER"));
+    bridge10.setStats(&statsCounters);
 
     // Icecast streams (AMP_ICECAST_<n>_*), if any are configured
 #ifdef AMP_ICECAST

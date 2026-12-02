@@ -39,7 +39,7 @@
 using namespace std;
 using namespace kc1fsz;
 
-void service_thread(Log* l, const char* version) {
+void service_thread(Log* l, const char* version, amp::StatsCounters* counters) {
 
     amp::setThreadName("SVC");
 
@@ -53,6 +53,10 @@ void service_thread(Log* l, const char* version) {
 
     StatsTask statsTask(log, clock, version);
     statsTask.configure(getenv("AMP_ASL_STAT_URL"), getenv("AMP_NODE0_NUMBER"));
+    statsTask.setCounters(counters);
+    // How often the full report goes out (ASL: 60 by default, 30 at the least)
+    if (getenv("AMP_ASL_STAT_INTERVAL_SEC") != 0 && atoi(getenv("AMP_ASL_STAT_INTERVAL_SEC")) >= 5)
+        statsTask.setIntervalMs(atoi(getenv("AMP_ASL_STAT_INTERVAL_SEC")) * 1000);
 
     // Sleep waiting to change real-time status
     sleep(10);
