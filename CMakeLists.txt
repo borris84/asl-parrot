@@ -60,6 +60,7 @@ add_executable(asl-parrot
   amp-core/src/Transcoder_SLIN_16K.cpp
   amp-core/src/Transcoder_SLIN_8K.cpp
   amp-core/src/Transcoder_G726.cpp
+  amp-core/src/Transcoder_GSM.cpp
   amp-core/src/Transcoder_G722.cpp
   amp-core/src/Transcoder_Opus.cpp
   amp-core/src/AppAuthValidatorCurl.cpp
@@ -131,7 +132,7 @@ target_include_directories(asl-parrot PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/libpip
 # TODO: REMOVE
 target_include_directories(asl-parrot PRIVATE amp-core/src)
 target_link_libraries(asl-parrot -lcurl)
-target_link_libraries(asl-parrot -lopus)
+target_link_libraries(asl-parrot -lopus -lgsm)
 
 # Local control socket and the amp-rx command (the equivalent of 
 # "asterisk -rx" for scripts)

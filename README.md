@@ -130,7 +130,7 @@ slower than installing the pre-packaged system, but it allows you to use the
 latest source code.
 
     # Make sure you have all the packages needed to build
-    sudo apt install -y cmake build-essential git xxd libasound2-dev libcurl4-gnutls-dev Libusb-1.0-0-dev libopus-dev libmp3lame-dev libshout3-dev emacs-nox
+    sudo apt install -y cmake build-essential git xxd libasound2-dev libcurl4-gnutls-dev Libusb-1.0-0-dev libopus-dev libgsm1-dev libmp3lame-dev libshout3-dev emacs-nox
     git clone https://github.com/Ampersand-ASL/asl-parrot.git
     cd asl-parrot
     git submodule update --init
@@ -144,7 +144,7 @@ latest source code.
 Making the package for the asl-parrot:
 
     # Requirements for build
-    sudo apt install debmake debhelper cmake build-essential git xxd libasound2-dev libcurl4-gnutls-dev Libusb-1.0-0-dev libopus-dev libmp3lame-dev libshout3-dev
+    sudo apt install debmake debhelper cmake build-essential git xxd libasound2-dev libcurl4-gnutls-dev Libusb-1.0-0-dev libopus-dev libgsm1-dev libmp3lame-dev libshout3-dev
     export ASL_PARROT_VERSION=1.14
     # Pull the source
     git clone https://github.com/Ampersand-ASL/asl-parrot.git
