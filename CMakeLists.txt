@@ -64,6 +64,9 @@ add_executable(asl-parrot
   amp-core/src/Transcoder_Opus.cpp
   amp-core/src/AppAuthValidatorCurl.cpp
   amp-core/src/Bridge.cpp
+  amp-core/src/BridgeLinks.cpp
+  amp-core/src/LinksFile.cpp
+  amp-core/src/HubActions.cpp
   amp-core/src/BridgeCall.cpp
   amp-core/src/BridgeIn.cpp
   amp-core/src/BridgeOut.cpp
