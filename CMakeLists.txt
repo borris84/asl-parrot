@@ -68,6 +68,8 @@ add_executable(asl-parrot
   amp-core/src/BridgeLinks.cpp
   amp-core/src/BridgeTrunks.cpp
   amp-core/src/BridgeRxTimeout.cpp
+  amp-core/src/BridgeBridging.cpp
+  amp-core/src/NodeDatabase.cpp
   amp-core/src/LinksFile.cpp
   amp-core/src/HubActions.cpp
   amp-core/src/BridgeCall.cpp
