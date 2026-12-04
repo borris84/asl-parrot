@@ -345,6 +345,9 @@ int main(int argc, const char** argv) {
         bridge10.setParrotLevelFromAverage(fromAverage);
         parrot34.setParrotLevelFromAverage(fromAverage);
     }
+    // Sound files for the levels ({level_audio} in the summary)
+    if (getenv("AMP_PARROT_LEVEL_AUDIO_DIR") && getenv("AMP_PARROT_LEVEL_AUDIO_DIR")[0] != 0)
+        bridge10.setParrotLevelAudioDir(getenv("AMP_PARROT_LEVEL_AUDIO_DIR"));
 
     // Main loop        
     Runnable2* tasks2[] = { &iax2Channel1, &bridge10, &router, &parrot34 };

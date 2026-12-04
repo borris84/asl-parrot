@@ -55,6 +55,10 @@ seven levels: way, way too high (-16 dB and up), critically high (-19), high (-2
 good (-30), low (-39), very low (-59), and below that "Sorry, I didn't hear 
 anything." with no playback. Or from the peak (`DBFS_PEAK`) on five levels. 
 `AMP_PARROT_LEVEL_THRESHOLDS` changes the bounds; the words are in the summary file.
+* Can play a sound file for the level instead of saying it (`AMP_PARROT_LEVEL_AUDIO_DIR`,
+one directory of `*.s48` files for each level, one picked at random), ex: the
+level's sound, the recording straight after, then the numbers
+(`docs/parrot-summary.md`).
 * After a successful network test the parrot says "Network test succeeded. Ping
 time N milliseconds." `AMP_PARROT_PING_TEXT` changes it, with `{ms}` for the ping
 time, ex: `AMP_PARROT_PING_TEXT="Ping from Dallas, Texas is {ms} milliseconds."`

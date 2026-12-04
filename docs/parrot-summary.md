@@ -43,6 +43,7 @@ Anything in `{braces}` is replaced:
 | `{audio}` | **The caller's recording is played here.** If the summary doesn't have it, it's played at the end. |
 | `{pause}`, `{pause:1500}` | A pause: `gapMs`, or that many milliseconds. |
 | `{level}` | A phrase for how loud it was. With six thresholds (the default for `AMP_PARROT_LEVEL_MEASURE=DBFS_AVERAGE`: -16,-19,-22,-30,-39,-59) from the blocks `level.wayTooHigh`, `level.criticallyHigh`, `level.high`, `level.good`, `level.low` and `level.veryLow`; below the last threshold only `level.nothing` ("Sorry, I didn't hear anything.") is said, instead of the whole summary, and the recording isn't played. With four thresholds (the default for `DBFS_PEAK`: -2,-5,-9,-12) from `level.veryHigh`, `level.high`, `level.good`, `level.low` and `level.veryLow`. |
+| `{level_audio}` | A sound file for the level, picked at random from `AMP_PARROT_LEVEL_AUDIO_DIR/<n>/*.s48` (n: 0 nothing heard, 1 very low, 2 low, 3 good, 4 high, 5 critically high (and very high on the five-level scale), 6 way, way too high). Without the setting, or with no files for that level, it says `{level}` instead. When nothing was heard, a level 0 file is played instead of `level.nothing`. |
 | `{measurements}` | "Peak is minus 12db, Average is minus 17db." Made of `{peak}` and `{average}`, which can be used alone. |
 | `{tone}` | The PL tone and DCS code report, if there was one. Made of `{pl}` and `{dcs}`. |
 | any block | The block of that name. |
@@ -92,3 +93,17 @@ are being cut off, make it longer.
 Everything that is said after a recording is made before any of it is played, so
 the transmission is one continuous stretch even when speech and the recording
 are mixed in any order (a radio would unkey in a gap).
+
+## A sound for the level, then the recording, then the numbers
+
+With `AMP_PARROT_LEVEL_AUDIO_DIR` set and this summary:
+
+    { "summary": "{level_audio} {audio} {measurements} {tone}" }
+
+the parrot plays one of the level's sound files, the caller's recording straight
+after it, and then the peak, the average and the tone report. Each piece goes out
+as soon as it is ready: the speech is asked for when the sound file starts, so it
+is made (by ElevenLabs or Piper) while the sound file and the recording play, and
+it follows the recording with no gap. (If the speech were ever slower than that,
+the parrot keeps transmitting quietly until it comes.) The speech has the quiet
+at its ends cut off (`AMP_TTS_TRIM`).
