@@ -42,7 +42,9 @@ every 100ms up to 4 kHz (8K CODECs), 8 kHz (16K CODECs) or 20 kHz
 parrot session (the parrot's output and each caller's live audio) and the other
 listeners, and can talk to the other listeners but not to the parrot callers. 
 The parrot audio is ducked (`AMP_PARROT_LISTEN_DUCK_DB`, default 20 dB) while 
-a listener talks. There is no session limit on the listen channel. DTMF 0 again
+a listener talks. A caller joining hears only the prompt
+(`AMP_PARROT_LISTEN_PROMPT`) and joins the channel when it ends, so the prompt
+isn't lost under the activity. There is no session limit on the listen channel. DTMF 0 again
 goes back to the parrot (`AMP_PARROT_LISTEN_EXIT_PROMPT` is said, default "Back to
 the parrot."), and the session limit starts again. Listeners aren't in the Icecast
 stream unless `AMP_PARROT_LISTEN_STREAM=ON`, which adds what they say (not what

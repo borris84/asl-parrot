@@ -31,7 +31,9 @@ minus 17db. Level is good." and plays the recording back. (It no longer says
   of phrases to pick one from (never the same one twice in a row). A phrase can 
   use other blocks and the values below. You can change the built-in blocks or add
   your own.
-* `gapMs` is the pause between the speech and the recording (default 500).
+* `gapMs` is the pause between the speech and the recording (default 500; 0 for
+  none). The speech itself has no quiet at its ends: that is cut off
+  (`AMP_TTS_TRIM`).
 
 ## What can go in a phrase
 
