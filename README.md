@@ -41,6 +41,8 @@ every 100ms up to 4 kHz (8K CODECs), 8 kHz (16K CODECs) or 20 kHz
 * DTMF 0 joins the listen channel (when `AMP_PARROT_LISTEN=ON`): you hear every
 parrot session (the parrot's output and each caller's live audio) and the other
 listeners, and can talk to the other listeners but not to the parrot callers. 
+A new caller is heard there only once the parrot has greeted them (as in the
+Icecast stream, below). 
 The parrot audio is ducked (`AMP_PARROT_LISTEN_DUCK_DB`, default 20 dB) while 
 a listener talks. A caller joining hears only the prompt
 (`AMP_PARROT_LISTEN_PROMPT`) and joins the channel when it ends, so the prompt
@@ -62,12 +64,16 @@ level's sound, the recording straight after, then the numbers
 * After a successful network test the parrot says "Network test succeeded. Ping
 time N milliseconds." `AMP_PARROT_PING_TEXT` changes it, with `{ms}` for the ping
 time, ex: `AMP_PARROT_PING_TEXT="Ping from Dallas, Texas is {ms} milliseconds."`
+All of the greeting ("Parrot connected. Stand by.", "Node is unregistered.", the
+CODEC, "Ready to record." and the rest) can be changed in the summary file, with
+phrases picked at random (`docs/parrot-summary.md`).
 * Parrot sessions end after `AMP_PARROT_SESSION_LIMIT_SEC` (default 120 seconds, 
 0 = no limit).
 * Streams all parrot sessions to one or more Icecast servers (`AMP_ICECAST_<n>_*` 
 in `/etc/asl-parrot.env`). The stream is every session mixed together: what each 
 caller says and what the parrot plays back to them, from the first recording on
-(the greeting and the goodbye at the session limit are left out, unless 
+(the greeting and the goodbye at the session limit, and what the caller says
+meanwhile, are left out, unless 
 `AMP_PARROT_STREAM_GREETINGS=ON`). MP3, mono or stereo, at 
 48, 16 or 8 kHz and any bit rate, so you can send 16 kbps/8 kHz mono to 
 Broadcastify and 128 kbps stereo to your own server at the same time. In 

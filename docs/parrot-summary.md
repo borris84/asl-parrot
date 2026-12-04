@@ -82,6 +82,61 @@ Different ways of saying how loud it was:
         "level.low": [ "A little quiet. Maybe turn it up a bit." ],
         "level.veryLow": [ "I can barely hear you. That's very low." ] } }
 
+## The greeting
+
+What the parrot says when a call comes up is in the same file. These are the
+built-in blocks:
+
+| Block | Built-in wording |
+|---|---|
+| `greeting.connected` | "Parrot connected. Stand by." (said first, as soon as the call is up) |
+| `greeting` | `{greeting.status} {greeting.codec} {greeting.ready}` (said once the network test is done) |
+| `greeting.unregistered` | "Node is unregistered." |
+| `greeting.ping` | "Network test succeeded. Ping time {ping_ms} milliseconds." (or `AMP_PARROT_PING_TEXT`) |
+| `greeting.unreachable` | "Your node is unreachable." |
+| `greeting.appAuthenticated` | "App user authenticated." |
+| `greeting.appNotAuthenticated` | "App user not authenticated." |
+| `greeting.codec` | "CODEC is {codec}." (`{codec}`: "16K linear", "8K mulaw", "G 722", "Opus", ...) |
+| `greeting.ready` | "Ready to record." |
+
+`{greeting.status}` is whichever one of `greeting.unregistered`, `greeting.ping`,
+`greeting.unreachable`, `greeting.appAuthenticated` or `greeting.appNotAuthenticated`
+applies to the caller (or nothing, ex: when there was no network test). `{node}` 
+works here too. A block set to `""` says nothing, and if `greeting.connected` 
+or `greeting` says nothing the parrot goes straight on. (Pauses and
+`{audio}` don't do anything in the greeting.)
+
+Some ways to vary it:
+
+    { "blocks": {
+        "greeting.connected": [ "Parrot connected. Stand by.", "Hello! One moment.",
+                                "You've reached the parrot. Hang on a second." ],
+        "greeting.unregistered": [ "Node is unregistered.",
+                                   "Heads up: your node isn't registered.",
+                                   "Node {node} is not registered with AllStarLink." ],
+        "greeting.ping": [ "Ping from Dallas, Texas is {ping_ms} milliseconds.",
+                           "Round trip to Dallas: {ping_ms} milliseconds." ],
+        "greeting.ready": [ "Ready to record.", "Go ahead.", "Whenever you're ready." ] } }
+
+Your own blocks can go in it too, and the order can change. This one says hello
+with the caller's node number, then the result, and leaves out the CODEC:
+
+    { "blocks": {
+        "greeting": "{hi} {greeting.status} {greeting.ready}",
+        "hi": [ "Hi, {node}.", "Welcome, {node}." ] } }
+
+(`{node}` is said a digit at a time. When it isn't known, "Hi, {node}." says 
+nothing, so the greeting still works for app users.)
+
+A block with several phrases picks one at random each time, never the same one
+twice in a row, so a list of two alternates. Phrases can use other blocks that 
+are themselves lists, so the variations multiply:
+
+    { "blocks": {
+        "greeting.ready": "{go} {when}",
+        "go": [ "Go ahead.", "Okay.", "All set." ],
+        "when": [ "Talk when you're ready.", "I'm listening.", "" ] } }
+
 ## How long it waits before it speaks
 
 Some radios need a moment to key up and lose the first words of whatever is 
@@ -107,3 +162,10 @@ is made (by ElevenLabs or Piper) while the sound file and the recording play, an
 it follows the recording with no gap. (If the speech were ever slower than that,
 the parrot keeps transmitting quietly until it comes.) The speech has the quiet
 at its ends cut off (`AMP_TTS_TRIM`).
+
+For a half-second pause between the recording and the numbers:
+
+    { "summary": "{level_audio} {audio}{pause:500} {measurements} {tone}" }
+
+ElevenLabs' voice can be made faster or slower with `AMP_ELEVENLABS_SPEED`
+(0.7 to 1.2, in `/etc/asl-parrot.env`).
