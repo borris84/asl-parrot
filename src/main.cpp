@@ -81,7 +81,12 @@
 using namespace std;
 using namespace kc1fsz;
 
+// A release build is given its version (cmake -DAMP_RELEASE_VERSION=...)
+#ifdef AMP_RELEASE_VERSION
+static const char* VERSION = AMP_RELEASE_VERSION;
+#else
 static const char* VERSION = "20260609.0";
+#endif
 // What is reported to the ASL stats server (shared with the service thread)
 static amp::StatsCounters statsCounters;
 static const char* PUBLIC_USER = "radio";
