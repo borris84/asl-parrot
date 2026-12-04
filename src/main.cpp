@@ -196,6 +196,9 @@ int main(int argc, const char** argv) {
     // Icecast streams (AMP_ICECAST_<n>_*), if any are configured
 #ifdef AMP_ICECAST
     amp::StreamService streams(log);
+    // The parrot's greetings and goodbyes are left out of the stream unless wanted
+    bridge10.setParrotStreamGreetings(getenv("AMP_PARROT_STREAM_GREETINGS") != 0 &&
+        strcmp(getenv("AMP_PARROT_STREAM_GREETINGS"), "ON") == 0);
     if (streams.configureFromEnv("Ampersand Parrot") > 0)
         bridge10.setTap(streams.tap());
 #else
@@ -328,6 +331,18 @@ int main(int argc, const char** argv) {
         }
         bridge10.setParrotLevelThresholds(thresholdList);
         parrot34.setParrotLevelThresholds(thresholdList);
+    }
+    // The level ("good", "high"...) from the peak (DBFS_PEAK, the default) or
+    // the average (DBFS_AVERAGE: the loudest second's RMS)
+    {
+        const char* m = getenv("AMP_PARROT_LEVEL_MEASURE");
+        const bool fromAverage = m != 0 && 
+            (strcmp(m, "DBFS_AVERAGE") == 0 || strcmp(m, "DBFS_AVG") == 0);
+        if (m != 0 && !fromAverage && strcmp(m, "DBFS_PEAK") != 0)
+            log.error("AMP_PARROT_LEVEL_MEASURE %s isn't DBFS_PEAK or DBFS_AVERAGE: the peak is used", m);
+        log.info("Parrot level from the %s", fromAverage ? "average" : "peak");
+        bridge10.setParrotLevelFromAverage(fromAverage);
+        parrot34.setParrotLevelFromAverage(fromAverage);
     }
 
     // Main loop        

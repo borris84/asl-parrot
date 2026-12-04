@@ -47,6 +47,9 @@ goes back to the parrot (`AMP_PARROT_LISTEN_EXIT_PROMPT` is said, default "Back 
 the parrot."), and the session limit starts again. Listeners aren't in the Icecast
 stream unless `AMP_PARROT_LISTEN_STREAM=ON`, which adds what they say (not what
 they hear: the parrot sessions are in the stream already).
+* Says how the level is ("Level is good", "high"...) from the peak, or with
+`AMP_PARROT_LEVEL_MEASURE=DBFS_AVERAGE` from the average (the loudest second's
+RMS); `AMP_PARROT_LEVEL_THRESHOLDS` are the bounds for the one chosen.
 * After a successful network test the parrot says "Network test succeeded. Ping
 time N milliseconds." `AMP_PARROT_PING_TEXT` changes it, with `{ms}` for the ping
 time, ex: `AMP_PARROT_PING_TEXT="Ping from Dallas, Texas is {ms} milliseconds."`
@@ -54,7 +57,9 @@ time, ex: `AMP_PARROT_PING_TEXT="Ping from Dallas, Texas is {ms} milliseconds."`
 0 = no limit).
 * Streams all parrot sessions to one or more Icecast servers (`AMP_ICECAST_<n>_*` 
 in `/etc/asl-parrot.env`). The stream is every session mixed together: what each 
-caller says and what the parrot plays back to them. MP3, mono or stereo, at 
+caller says and what the parrot plays back to them, from the first recording on
+(the greeting and the goodbye at the session limit are left out, unless 
+`AMP_PARROT_STREAM_GREETINGS=ON`). MP3, mono or stereo, at 
 48, 16 or 8 kHz and any bit rate, so you can send 16 kbps/8 kHz mono to 
 Broadcastify and 128 kbps stereo to your own server at the same time. In 
 stereo the first caller is in the centre, the second is 100% left, the third 
