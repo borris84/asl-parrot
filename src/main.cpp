@@ -223,8 +223,20 @@ int main(int argc, const char** argv) {
         if (getenv("AMP_PARROT_LISTEN_DUCK_DB") != 0)
             duckDb = (float)atof(getenv("AMP_PARROT_LISTEN_DUCK_DB"));
         bridge10.setParrotListen(true, prompt, duckDb);
-        log.info("Parrot listen channel enabled (DTMF 0), duck %.1f dB", duckDb);
+        // Said to a listener who presses 0 again to go back to the parrot
+        if (getenv("AMP_PARROT_LISTEN_EXIT_PROMPT") != 0)
+            bridge10.setParrotListenExitPrompt(getenv("AMP_PARROT_LISTEN_EXIT_PROMPT"));
+        // What the listeners say can go into the Icecast stream too
+        const bool listenStream = getenv("AMP_PARROT_LISTEN_STREAM") != 0 &&
+            strcmp(getenv("AMP_PARROT_LISTEN_STREAM"), "ON") == 0;
+        bridge10.setParrotListenStream(listenStream);
+        log.info("Parrot listen channel enabled (DTMF 0 in and out), duck %.1f dB, listeners %sstreamed",
+            duckDb, listenStream ? "" : "not ");
     }
+
+    // What is said after a successful network test ({ms}: the ping time)
+    if (getenv("AMP_PARROT_PING_TEXT") != 0)
+        bridge10.setParrotPingText(getenv("AMP_PARROT_PING_TEXT"));
 
     // Setup the IAX line
     // IMPORTANT: The directed POKE feature is turned on here!

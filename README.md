@@ -42,7 +42,14 @@ every 100ms up to 4 kHz (8K CODECs), 8 kHz (16K CODECs) or 20 kHz
 parrot session (the parrot's output and each caller's live audio) and the other
 listeners, and can talk to the other listeners but not to the parrot callers. 
 The parrot audio is ducked (`AMP_PARROT_LISTEN_DUCK_DB`, default 20 dB) while 
-a listener talks. There is no session limit on the listen channel.
+a listener talks. There is no session limit on the listen channel. DTMF 0 again
+goes back to the parrot (`AMP_PARROT_LISTEN_EXIT_PROMPT` is said, default "Back to
+the parrot."), and the session limit starts again. Listeners aren't in the Icecast
+stream unless `AMP_PARROT_LISTEN_STREAM=ON`, which adds what they say (not what
+they hear: the parrot sessions are in the stream already).
+* After a successful network test the parrot says "Network test succeeded. Ping
+time N milliseconds." `AMP_PARROT_PING_TEXT` changes it, with `{ms}` for the ping
+time, ex: `AMP_PARROT_PING_TEXT="Ping from Dallas, Texas is {ms} milliseconds."`
 * Parrot sessions end after `AMP_PARROT_SESSION_LIMIT_SEC` (default 120 seconds, 
 0 = no limit).
 * Streams all parrot sessions to one or more Icecast servers (`AMP_ICECAST_<n>_*` 
