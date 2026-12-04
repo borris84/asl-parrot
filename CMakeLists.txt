@@ -44,6 +44,7 @@ add_executable(asl-parrot
   amp-core/src/IAX2Util.cpp
   amp-core/src/Line.cpp
   amp-core/src/LineIAX2.cpp
+  amp-core/src/PrivateNodes.cpp
   amp-core/src/LineIAX2_base.cpp
   amp-core/src/LineParrot.cpp
   amp-core/src/SubAudibleDetector.cpp
