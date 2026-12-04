@@ -317,30 +317,31 @@ int main(int argc, const char** argv) {
     if (parrotConference)
         parrot34.open(); 
 
-    // Configuration parameter - line thresholds.
-    if (getenv("AMP_PARROT_LEVEL_THRESHOLDS")) {
-        log.info("Parrot level thresholds: [%s]", getenv("AMP_PARROT_LEVEL_THRESHOLDS"));
-        std::vector<int> thresholdList;
-        // Parse comma-delimited list
-        string s(getenv("AMP_PARROT_LEVEL_THRESHOLDS"));
-        stringstream ss(s);
-        string token;
-        while (std::getline(ss, token, ',')) {
-            trim(token);
-            thresholdList.push_back(std::stoi(token));
-        }
-        bridge10.setParrotLevelThresholds(thresholdList);
-        parrot34.setParrotLevelThresholds(thresholdList);
-    }
-    // The level ("good", "high"...) from the peak (DBFS_PEAK, the default) or
-    // the average (DBFS_AVERAGE: the loudest second's RMS)
+    // How the level is judged: from the peak (DBFS_PEAK) or the average
+    // (DBFS_AVERAGE: the loudest second's RMS), with four thresholds (five
+    // levels) or six (seven levels, the lowest being "nothing heard")
     {
         const char* m = getenv("AMP_PARROT_LEVEL_MEASURE");
         const bool fromAverage = m != 0 && 
             (strcmp(m, "DBFS_AVERAGE") == 0 || strcmp(m, "DBFS_AVG") == 0);
         if (m != 0 && !fromAverage && strcmp(m, "DBFS_PEAK") != 0)
             log.error("AMP_PARROT_LEVEL_MEASURE %s isn't DBFS_PEAK or DBFS_AVERAGE: the peak is used", m);
-        log.info("Parrot level from the %s", fromAverage ? "average" : "peak");
+        // The defaults: N2DYI's levels for the average, the old ones for the peak
+        string s = fromAverage ? "-16,-19,-22,-30,-39,-59" : "-2,-5,-9,-12";
+        if (getenv("AMP_PARROT_LEVEL_THRESHOLDS") && getenv("AMP_PARROT_LEVEL_THRESHOLDS")[0] != 0)
+            s = getenv("AMP_PARROT_LEVEL_THRESHOLDS");
+        std::vector<int> thresholdList;
+        stringstream ss(s);
+        string token;
+        while (std::getline(ss, token, ',')) {
+            trim(token);
+            thresholdList.push_back(std::stoi(token));
+        }
+        if (thresholdList.size() != 4 && thresholdList.size() != 6)
+            log.error("AMP_PARROT_LEVEL_THRESHOLDS [%s] should have 4 or 6 numbers: the level isn't said", s.c_str());
+        log.info("Parrot level from the %s, thresholds [%s]", fromAverage ? "average" : "peak", s.c_str());
+        bridge10.setParrotLevelThresholds(thresholdList);
+        parrot34.setParrotLevelThresholds(thresholdList);
         bridge10.setParrotLevelFromAverage(fromAverage);
         parrot34.setParrotLevelFromAverage(fromAverage);
     }

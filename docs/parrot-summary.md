@@ -16,7 +16,7 @@ minus 17db. Level is good." and plays the recording back. (It no longer says
 ## The file
 
     {
-      "gapMs": 500,
+      "gapMs": 0,
       "summary": "{measurements} {level} {tone} {audio}",
       "blocks": {
         "level.high": [ "Your audio level is a little high.", "Yeah, that's definitely high." ],
@@ -31,8 +31,7 @@ minus 17db. Level is good." and plays the recording back. (It no longer says
   of phrases to pick one from (never the same one twice in a row). A phrase can 
   use other blocks and the values below. You can change the built-in blocks or add
   your own.
-* `gapMs` is the pause between the speech and the recording (default 500; 0 for
-  none). The speech itself has no quiet at its ends: that is cut off
+* `gapMs` is the pause between the speech and the recording (default 0: none). The speech itself has no quiet at its ends: that is cut off
   (`AMP_TTS_TRIM`).
 
 ## What can go in a phrase
@@ -43,7 +42,7 @@ Anything in `{braces}` is replaced:
 |---|---|
 | `{audio}` | **The caller's recording is played here.** If the summary doesn't have it, it's played at the end. |
 | `{pause}`, `{pause:1500}` | A pause: `gapMs`, or that many milliseconds. |
-| `{level}` | A phrase for how loud it was, from the blocks `level.veryHigh`, `level.high`, `level.good`, `level.low` and `level.veryLow`. (The levels are judged with `AMP_PARROT_LEVEL_THRESHOLDS`. If that isn't set `{level}` says nothing.) |
+| `{level}` | A phrase for how loud it was. With six thresholds (the default for `AMP_PARROT_LEVEL_MEASURE=DBFS_AVERAGE`: -16,-19,-22,-30,-39,-59) from the blocks `level.wayTooHigh`, `level.criticallyHigh`, `level.high`, `level.good`, `level.low` and `level.veryLow`; below the last threshold only `level.nothing` ("Sorry, I didn't hear anything.") is said, instead of the whole summary, and the recording isn't played. With four thresholds (the default for `DBFS_PEAK`: -2,-5,-9,-12) from `level.veryHigh`, `level.high`, `level.good`, `level.low` and `level.veryLow`. |
 | `{measurements}` | "Peak is minus 12db, Average is minus 17db." Made of `{peak}` and `{average}`, which can be used alone. |
 | `{tone}` | The PL tone and DCS code report, if there was one. Made of `{pl}` and `{dcs}`. |
 | any block | The block of that name. |

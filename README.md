@@ -49,9 +49,12 @@ goes back to the parrot (`AMP_PARROT_LISTEN_EXIT_PROMPT` is said, default "Back 
 the parrot."), and the session limit starts again. Listeners aren't in the Icecast
 stream unless `AMP_PARROT_LISTEN_STREAM=ON`, which adds what they say (not what
 they hear: the parrot sessions are in the stream already).
-* Says how the level is ("Level is good", "high"...) from the peak, or with
-`AMP_PARROT_LEVEL_MEASURE=DBFS_AVERAGE` from the average (the loudest second's
-RMS); `AMP_PARROT_LEVEL_THRESHOLDS` are the bounds for the one chosen.
+* Says how the level is from the average (the loudest second's RMS,
+`AMP_PARROT_LEVEL_MEASURE=DBFS_AVERAGE`, the default in `/etc/asl-parrot.env`) on 
+seven levels: way, way too high (-16 dB and up), critically high (-19), high (-22), 
+good (-30), low (-39), very low (-59), and below that "Sorry, I didn't hear 
+anything." with no playback. Or from the peak (`DBFS_PEAK`) on five levels. 
+`AMP_PARROT_LEVEL_THRESHOLDS` changes the bounds; the words are in the summary file.
 * After a successful network test the parrot says "Network test succeeded. Ping
 time N milliseconds." `AMP_PARROT_PING_TEXT` changes it, with `{ms}` for the ping
 time, ex: `AMP_PARROT_PING_TEXT="Ping from Dallas, Texas is {ms} milliseconds."`
@@ -231,10 +234,10 @@ Service Commands:
     # for the test to be fully effective
     export AMP_NET_TEST_BIND_ADDR4=0.0.0.0
     # These parameter is used to set the parrot thresholds.
-    AMP_PARROT_LEVEL_MEASURE=DBFS_PEAK
-    # These are the lower bounds of "very high", "high", "good", and "low".
-    # Anything below the last number is "very low".
-    AMP_PARROT_LEVEL_THRESHOLDS=-2,-5,-9,-12
+    AMP_PARROT_LEVEL_MEASURE=DBFS_AVERAGE
+    # The lower bounds of "way, way too high", "critically high", "high", "good",
+    # "low" and "very low"; below that, "Sorry, I didn't hear anything."
+    AMP_PARROT_LEVEL_THRESHOLDS=-16,-19,-22,-30,-39,-59
     # Uncomment this variable to turn on "program mode." This points to the root of the 
     # program directory.
     #export AMP_PROGRAM_ROOT=/home/bruce/program

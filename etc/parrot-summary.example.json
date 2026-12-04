@@ -1,7 +1,15 @@
 {
-  "gapMs": 500,
+  "gapMs": 0,
   "summary": "{measurements} {level} {tone} {audio}",
   "blocks": {
+    "level.wayTooHigh": [
+      "Way, way too high. Turn it down a lot.",
+      "Level is way, way too high."
+    ],
+    "level.criticallyHigh": [
+      "That's critically high.",
+      "Level is critically high."
+    ],
     "level.veryHigh": [
       "OOF! That's way too loud.",
       "Whoa. That is way too hot. Turn it down.",
@@ -24,6 +32,9 @@
     "level.veryLow": [
       "I can barely hear you. That's very low.",
       "Level is very low."
+    ],
+    "level.nothing": [
+      "Sorry, I didn't hear anything."
     ]
   }
 }
