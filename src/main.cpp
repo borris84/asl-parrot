@@ -345,6 +345,13 @@ int main(int argc, const char** argv) {
         bridge10.setParrotLevelFromAverage(fromAverage);
         parrot34.setParrotLevelFromAverage(fromAverage);
     }
+    // Kerchunks: a recording with less audio than this gets no reply at all
+    {
+        const char* m = getenv("AMP_PARROT_MIN_RECORD_MS");
+        const unsigned ms = (m && m[0]) ? (unsigned)atoi(m) : 1000;
+        bridge10.setParrotMinRecordMs(ms);
+        log.info("Parrot: recordings under %u ms (kerchunks) get no reply", ms);
+    }
     // Sound files for the levels ({level_audio} in the summary)
     if (getenv("AMP_PARROT_LEVEL_AUDIO_DIR") && getenv("AMP_PARROT_LEVEL_AUDIO_DIR")[0] != 0)
         bridge10.setParrotLevelAudioDir(getenv("AMP_PARROT_LEVEL_AUDIO_DIR"));

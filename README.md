@@ -57,6 +57,9 @@ seven levels: way, way too high (-16 dB and up), critically high (-19), high (-2
 good (-30), low (-39), very low (-59), and below that "Sorry, I didn't hear 
 anything." with no playback. Or from the peak (`DBFS_PEAK`) on five levels. 
 `AMP_PARROT_LEVEL_THRESHOLDS` changes the bounds; the words are in the summary file.
+A transmission with under a second of audio (a kerchunk) gets no reply at all
+(`AMP_PARROT_MIN_RECORD_MS`, default 1000; 0 replies to everything). One under 
+1.6 seconds is judged on the average of what there is.
 * Can play a sound file for the level instead of saying it (`AMP_PARROT_LEVEL_AUDIO_DIR`,
 one directory of `*.s48` files for each level, one picked at random), ex: the
 level's sound, the recording straight after, then the numbers
