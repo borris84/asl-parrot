@@ -38,6 +38,13 @@ every 100ms up to 4 kHz (8K CODECs), 8 kHz (16K CODECs) or 20 kHz
 (48K CODECs such as Opus).
 * DTMF 2 generates a fixed 440 Hz tone, 0.5 amplitude, 5 seconds. 
 * DTMF 3 generate 5 seconds of white noise.
+* DTMF 4 starts a calibration tone: a steady 1 kHz sine at -16 dBFS (its peak), for
+setting the deviation of a radio's transmitter, or checking a receiver. DTMF 4 again
+stops it, and it stops by itself after a minute. It fades in and out over 10 ms, so
+it starts and stops without a click. `AMP_PARROT_CAL_TONE_HZ`, `AMP_PARROT_CAL_TONE_DBFS`
+and `AMP_PARROT_CAL_TONE_SEC` change it (for example 1004 Hz, the telephone test
+frequency, which doesn't line up with the 8 kHz samples the way 1000 Hz does).
+Any other DTMF command stops it.
 * DTMF 0 joins the listen channel (when `AMP_PARROT_LISTEN=ON`): you hear every
 parrot session (the parrot's output and each caller's live audio) and the other
 listeners, and can talk to the other listeners but not to the parrot callers. 

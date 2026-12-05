@@ -216,6 +216,29 @@ int main(int argc, const char** argv) {
             log.info("Parrot session limit: %u seconds", sec);
     }
 
+    // The calibration tone (DTMF 4): frequency, peak level in dBFS, how long at most
+    {
+        const char* h = getenv("AMP_PARROT_CAL_TONE_HZ");
+        const char* d = getenv("AMP_PARROT_CAL_TONE_DBFS");
+        const char* s = getenv("AMP_PARROT_CAL_TONE_SEC");
+        float hz = (h && h[0]) ? atof(h) : 1000;
+        float dbfs = (d && d[0]) ? atof(d) : -16;
+        unsigned sec = (s && s[0]) ? (unsigned)atoi(s) : 60;
+        if (hz < 50 || hz > 3500) {
+            log.error("AMP_PARROT_CAL_TONE_HZ=%s isn't from 50 to 3500: 1000 is used", h);
+            hz = 1000;
+        }
+        if (dbfs < -60 || dbfs > 0) {
+            log.error("AMP_PARROT_CAL_TONE_DBFS=%s isn't from -60 to 0: -16 is used", d);
+            dbfs = -16;
+        }
+        if (sec < 1 || sec > 600) {
+            log.error("AMP_PARROT_CAL_TONE_SEC=%s isn't from 1 to 600: 60 is used", s);
+            sec = 60;
+        }
+        bridge10.setParrotCalTone(hz, dbfs, sec * 1000);
+    }
+
     // The parrot listen channel (DTMF 0): hears all parrot sessions
     if (getenv("AMP_PARROT_LISTEN") != 0 && strcmp(getenv("AMP_PARROT_LISTEN"), "ON") == 0) {
         const char* prompt = getenv("AMP_PARROT_LISTEN_PROMPT");
