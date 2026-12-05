@@ -96,7 +96,7 @@ built-in blocks:
 | `greeting.unreachable` | "Your node is unreachable." |
 | `greeting.appAuthenticated` | "App user authenticated." |
 | `greeting.appNotAuthenticated` | "App user not authenticated." |
-| `greeting.codec` | "CODEC is {codec}." (`{codec}`: "16K linear", "8K mulaw", "G 722", "Opus", ...) |
+| `greeting.codec` | "CODEC is {codec}." (`{codec}`: "16K linear", "8K mew law", "G 722", "Opus", ...) |
 | `greeting.ready` | "Ready to record." |
 
 `{greeting.status}` is whichever one of `greeting.unregistered`, `greeting.ping`,
