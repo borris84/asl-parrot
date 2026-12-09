@@ -94,14 +94,17 @@ built-in blocks:
 | `greeting.unregistered` | "Node is unregistered." |
 | `greeting.ping` | "Network test succeeded. Ping time {ping_ms} milliseconds." (or `AMP_PARROT_PING_TEXT`) |
 | `greeting.unreachable` | "Your node is unreachable." |
+| `greeting.testFailed` | "Network test could not be completed." (the node's address couldn't be looked up in ASL's DNS, or the test took more than 5 seconds) |
 | `greeting.appAuthenticated` | "App user authenticated." |
 | `greeting.appNotAuthenticated` | "App user not authenticated." |
 | `greeting.codec` | "CODEC is {codec}." (`{codec}`: "16K linear", "8K mew law", "G 722", "Opus", ...) |
 | `greeting.ready` | "Ready to record." |
 
 `{greeting.status}` is whichever one of `greeting.unregistered`, `greeting.ping`,
-`greeting.unreachable`, `greeting.appAuthenticated` or `greeting.appNotAuthenticated`
-applies to the caller (or nothing, ex: when there was no network test). `{node}` 
+`greeting.unreachable`, `greeting.testFailed`, `greeting.appAuthenticated` or 
+`greeting.appNotAuthenticated` applies to the caller (or nothing, when there is no
+network test: without `AMP_NET_TEST_BIND_ADDR4`). The network test pokes the node 
+up to three times, so one lost packet doesn't make it unreachable. `{node}` 
 works here too. A block set to `""` says nothing, and if `greeting.connected` 
 or `greeting` says nothing the parrot goes straight on. (Pauses and
 `{audio}` don't do anything in the greeting.)
