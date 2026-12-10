@@ -66,6 +66,9 @@
 #include "LineParrot.h"
 #include "IAX2Util.h"
 #include "AppAuthValidatorCurl.h"
+#include "NodeDatabase.h"
+#include "CallCountries.h"
+#include "CallerLanguages.h"
 
 // asl-parrot
 #include "service-thread.h"
@@ -176,6 +179,30 @@ int main(int argc, const char** argv) {
     }
     bridge10.setParrotSummaryFile(getenv("AMP_PARROT_SUMMARY_FILE"));
 
+    // The language each caller is spoken to in, from their call sign: a node's
+    // call sign is in AllStarLink's list of nodes, and a call sign's country in
+    // AD1C's country file (both fetched now and then). Nothing is fetched
+    // unless AMP_PARROT_LANGUAGES_FILE is set.
+    amp::NodeDatabase nodeDb(log);
+    amp::CallCountries callCountries(log);
+    amp::CallerLanguages callerLanguages(log, &nodeDb, &callCountries);
+    const char* languagesFile = getenv("AMP_PARROT_LANGUAGES_FILE");
+    const bool languagesOn = languagesFile != 0 && languagesFile[0] != 0 && strcmp(languagesFile, "OFF") != 0;
+    if (languagesOn) {
+        // (a URL of OFF: never fetched, the file that is there is used)
+        auto setting = [](const char* name, const char* def) {
+            const char* v = getenv(name);
+            const std::string s = v != 0 && v[0] != 0 ? v : def;
+            return s == "OFF" ? std::string() : s;
+        };
+        nodeDb.start(setting("AMP_ASTDB_FILE", "/var/lib/asl-parrot/astdb.txt"),
+            setting("AMP_ASTDB_URL", "https://allmondb.allstarlink.org/"));
+        callCountries.start(setting("AMP_CTY_FILE", "/var/lib/asl-parrot/cty.dat"),
+            setting("AMP_CTY_URL", "https://www.country-files.com/cty/cty.dat"));
+        callerLanguages.setFile(languagesFile);
+        bridge10.setCallerLanguages(&callerLanguages);
+    }
+
     // Archive of the audio that callers send to the parrot (off unless this is on)
     if (getenv("AMP_PARROT_ARCHIVE") != 0 && strcmp(getenv("AMP_PARROT_ARCHIVE"), "ON") == 0) {
         bridge10.setParrotArchive(getenv("AMP_PARROT_ARCHIVE_DIR") != 0 && getenv("AMP_PARROT_ARCHIVE_DIR")[0] != 0 ?
@@ -191,6 +218,16 @@ int main(int argc, const char** argv) {
     // The socket that scripts use to ask this node questions (amp-rx)
     amp::NodeControl control(log, getenv("AMP_NODE0_NUMBER") ? getenv("AMP_NODE0_NUMBER") : "", 
         statsCounters);
+    // "language <node or call sign>": what a caller would be spoken to in, and why
+    control.commands().addExtension("language",
+        "language <node or call sign>    The language a caller is spoken to in, and why\n",
+        [&callerLanguages, languagesOn](const std::vector<std::string>& w, bool) -> std::string {
+            if (!languagesOn)
+                return "Caller languages are off (AMP_PARROT_LANGUAGES_FILE)";
+            if (w.size() != 1)
+                return "Usage: language <node number or call sign>";
+            return callerLanguages.describe(w[0]);
+        });
     control.startFromEnv("/run/asl-parrot/control.sock");
 
     // Icecast streams (AMP_ICECAST_<n>_*), if any are configured

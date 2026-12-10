@@ -7,7 +7,8 @@
 #   bin/          asl-parrot, asl-parrot-rx
 #   lib/          Piper's libraries (libpiper, onnxruntime)
 #   share/piper/  Piper's voice (en_US-amy-low) and espeak-ng-data
-#   etc/          asl-parrot.env (the example settings), asl-parrot.service
+#   etc/          asl-parrot.env (the example settings), asl-parrot.service,
+#                 parrot-languages.json (the callers' languages)
 #   VERSION
 set -euo pipefail
 NAME=asl-parrot
@@ -31,7 +32,7 @@ if [ ! -d "$BUILD/libpiper-etc" ]; then
     tar -xzf "$BUILD/libpiper-etc.tar.gz" -C "$BUILD"
 fi
 cp -a "$BUILD"/libpiper-etc/. "$DIR/share/piper/"
-cp etc/$NAME.env etc/$NAME.service "$DIR/etc/"
+cp etc/$NAME.env etc/$NAME.service etc/parrot-languages.json "$DIR/etc/"
 echo "$VERSION" > "$DIR/VERSION"
 tar -czf "$OUT/$NAME-$VERSION-$ARCH.tar.gz" -C "$OUT" "$NAME-$VERSION-$ARCH"
 rm -rf -- "${DIR:?}"
