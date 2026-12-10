@@ -4,7 +4,7 @@
 #   scripts/package-release.sh <version> <arch> <build dir> <out dir>
 #
 # <out dir>/asl-parrot-<version>-<arch>.tar.gz holds asl-parrot-<version>-<arch>/ with:
-#   bin/          asl-parrot, asl-parrot-rx
+#   bin/          asl-parrot, asl-parrot-rx, asl-parrot-translate (translates the summary)
 #   lib/          Piper's libraries (libpiper, onnxruntime)
 #   share/piper/  Piper's voice (en_US-amy-low) and espeak-ng-data
 #   etc/          asl-parrot.env (the example settings), asl-parrot.service,
@@ -22,6 +22,7 @@ DIR="$OUT/$NAME-$VERSION-$ARCH"
 rm -rf -- "${DIR:?}"
 mkdir -p "$DIR/bin" "$DIR/lib" "$DIR/share/piper" "$DIR/etc"
 install -m 755 "$BUILD/$NAME" "$BUILD/$NAME-rx" "$DIR/bin/"
+install -m 755 scripts/translate-summary.py "$DIR/bin/$NAME-translate"
 # Piper: the libraries the build was linked with
 cp -a "$BUILD"/libpiper/libpiper.so "$DIR/lib/"
 cp -a "$BUILD"/libpiper/lib/libonnxruntime*.so* "$DIR/lib/"

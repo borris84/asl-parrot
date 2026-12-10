@@ -70,6 +70,9 @@
 #include "CallCountries.h"
 #include "CallerLanguages.h"
 #include "ElevenLabsTTS.h"
+#include "ParrotSummary.h"
+#include <dirent.h>
+#include <algorithm>
 
 // asl-parrot
 #include "service-thread.h"
@@ -242,6 +245,79 @@ int main(int argc, const char** argv) {
             if (w.size() != 1)
                 return "Usage: language [<node number or call sign>]";
             return callerLanguages.describe(w[0]);
+        });
+    // "summary json": everything the parrot says in English (the built-in 
+    // wording with the summary file on top), what translations are made from;
+    // "summary translations": the translations next to the summary file, and 
+    // whether each one has everything. (Read here, apart from the parrot's own.)
+    control.commands().addExtension("summary",
+        "summary json                    Everything the parrot says (to translate)\n"
+        "summary translations            The summary's translations, and if they're whole\n",
+        [](const std::vector<std::string>& w, bool) -> std::string {
+            const char* file = getenv("AMP_PARROT_SUMMARY_FILE");
+            amp::ParrotSummary english;
+            std::string err;
+            const char* ping = getenv("AMP_PARROT_PING_TEXT");
+            if (ping != 0 && ping[0] != 0) {
+                std::string t = ping;
+                size_t at;
+                while ((at = t.find("{ms}")) != std::string::npos)
+                    t.replace(at, 4, "{ping_ms}");
+                english.setDefaultBlock("greeting.ping", t, err);
+            }
+            if (file != 0 && file[0] != 0 && !english.loadFile(file, err))
+                return std::string(file) + ": " + err;
+            if (w.size() == 1 && w[0] == "json")
+                return english.toJson();
+            if (w.size() == 1 && w[0] == "translations") {
+                if (file == 0 || file[0] == 0)
+                    return "No AMP_PARROT_SUMMARY_FILE: the translations go next to it";
+                // parrot-summary.json -> parrot-summary.<language>.json
+                const std::string path = file;
+                const size_t slash = path.find_last_of('/');
+                const std::string dir = slash == std::string::npos ? "." : path.substr(0, slash);
+                const std::string name = path.substr(slash == std::string::npos ? 0 : slash + 1);
+                const size_t dot = name.find_last_of('.');
+                const std::string stem = dot == std::string::npos ? name : name.substr(0, dot);
+                const std::string ext = dot == std::string::npos ? "" : name.substr(dot);
+                std::vector<std::string> found;
+                if (DIR* d = opendir(dir.c_str())) {
+                    while (dirent* e = readdir(d)) {
+                        const std::string n = e->d_name;
+                        if (n.size() > stem.size() + 1 + ext.size() && n.rfind(stem + ".", 0) == 0 &&
+                            n.compare(n.size() - ext.size(), ext.size(), ext) == 0) {
+                            const std::string lang = n.substr(stem.size() + 1, n.size() - stem.size() - 1 - ext.size());
+                            if (lang.find('.') == std::string::npos)
+                                found.push_back(lang);
+                        }
+                    }
+                    closedir(d);
+                }
+                std::sort(found.begin(), found.end());
+                if (found.empty())
+                    return "No translations (" + dir + "/" + stem + ".<language>" + ext + ")";
+                std::string out;
+                for (const auto& lang : found) {
+                    amp::ParrotSummary t;
+                    std::string e;
+                    out += lang + ": ";
+                    if (!t.loadFile(dir + "/" + stem + "." + lang + ext, e))
+                        out += e;
+                    else {
+                        const std::vector<std::string> missing = t.missingFrom(english);
+                        if (missing.empty())
+                            out += "whole";
+                        else {
+                            out += std::to_string(missing.size()) + " missing:";
+                            for (const auto& m : missing)
+                                out += " " + m;
+                        }
+                    }
+                    out += "\n";
+                }
+                return out;
+            }
+            return "Usage: summary json|translations";
         });
     control.startFromEnv("/run/asl-parrot/control.sock");
 

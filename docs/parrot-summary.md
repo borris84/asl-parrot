@@ -54,6 +54,19 @@ Anything in `{braces}` is replaced:
 | `{node}` | The caller's node number, a digit at a time ("6 1 0 5 7") |
 | `{{` and `}}` | A `{` or `}` in the text |
 
+The words in these values are blocks too, so they can be changed (or translated:
+see [parrot-languages.md](parrot-languages.md)). Only the first phrase of each is used:
+
+| Block | Built-in | Used for |
+|---|---|---|
+| `value.db.negative` | "minus {n}db" | the levels (`{n}`: 12) |
+| `value.db.zero` | "0db" | |
+| `value.db.below` | "less than minus {n}db" | a level below -40 dB |
+| `value.hz` | "{whole} point {tenth}" | `{pl_hz}` |
+| `value.dcsInverted` | ", inverted" | `{dcs_inverted}` |
+| `value.level.veryHigh` ... `value.level.nothing` | "very high" ... | `{level_name}` |
+| `value.codec.slin16`, `.ulaw`, `.slin8`, `.slin48`, `.g722`, `.g726`, `.gsm`, `.opus` | "16K linear", "8K mew law"... | `{codec}` |
+
 A phrase that uses something there isn't (like `{pl_hz}` when there was no PL
 tone) says nothing at all, so a block can be left out when it doesn't apply. A 
 block that isn't in the summary is never said: that's how the word "playback" can 
@@ -120,6 +133,10 @@ Some ways to vary it:
         "greeting.ping": [ "Ping from Dallas, Texas is {ping_ms} milliseconds.",
                            "Round trip to Dallas: {ping_ms} milliseconds." ],
         "greeting.ready": [ "Ready to record.", "Go ahead.", "Whenever you're ready." ] } }
+
+Keys that start with `_` are ignored, so a file can carry a comment
+(`"_comment": "..."`). `asl-parrot-rx summary json` prints everything the parrot
+says: the built-in wording with your file on top.
 
 Your own blocks can go in it too, and the order can change. This one says hello
 with the caller's node number, then the result, and leaves out the CODEC:
