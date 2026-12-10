@@ -23,6 +23,27 @@ You can also ask about any node or call sign without a call:
 
 Without the setting nothing is looked up or fetched.
 
+## What the speech can say
+
+A caller is only spoken to in a language that the speech can say. Anyone else gets
+English (without the accent tag):
+
+* **ElevenLabs** (`AMP_TTS_ENGINE=ELEVENLABS`): the parrot asks ElevenLabs which
+  languages `AMP_ELEVENLABS_MODEL` speaks when it starts, and again once a day. 
+  Until it has an answer (or if ElevenLabs can't be reached, or refuses the key) 
+  everyone gets English; it asks again every 10 minutes. The log says what it got:
+
+      Speech languages: ElevenLabs (eleven_v4_turbo) speaks 32 (ar, bg, cs, da, de, ...)
+
+* **Piper**: English only, and the accent tags are left out (Piper would read them
+  out).
+
+`asl-parrot-rx language` (with nothing after it) shows the list, and a caller that
+falls back says why:
+
+    $ asl-parrot-rx language HS1ABC
+    HS1ABC: Thailand (HS): th, by its country; spoken to in en (ElevenLabs (eleven_v4_turbo) doesn't speak th)
+
 ## Where it comes from
 
 1. **The node's call sign** is in AllStarLink's list of nodes. The parrot fetches it

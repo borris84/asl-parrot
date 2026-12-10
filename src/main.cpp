@@ -69,6 +69,7 @@
 #include "NodeDatabase.h"
 #include "CallCountries.h"
 #include "CallerLanguages.h"
+#include "ElevenLabsTTS.h"
 
 // asl-parrot
 #include "service-thread.h"
@@ -200,6 +201,17 @@ int main(int argc, const char** argv) {
         callCountries.start(setting("AMP_CTY_FILE", "/var/lib/asl-parrot/cty.dat"),
             setting("AMP_CTY_URL", "https://www.country-files.com/cty/cty.dat"));
         callerLanguages.setFile(languagesFile);
+        // What the speech can say: the ElevenLabs model's languages (asked for
+        // now and once a day), or English only (Piper, without the accent tags)
+        const amp::ElevenLabsTTS::Config ec = amp::ElevenLabsTTS::configFromEnv();
+        const char* engine = getenv("AMP_TTS_ENGINE");
+        if (engine != 0 && strcmp(engine, "ELEVENLABS") == 0 && !ec.apiKey.empty() && !ec.voiceId.empty())
+            callerLanguages.startSpeechLanguages("ElevenLabs (" + ec.model + ")",
+                [ec](std::set<std::string>& languages, std::string& err) {
+                    return amp::ElevenLabsTTS::fetchModelLanguages(ec, languages, err);
+                });
+        else
+            callerLanguages.setSpeechLanguages("Piper", { "en" }, false);
         bridge10.setCallerLanguages(&callerLanguages);
     }
 
@@ -220,12 +232,15 @@ int main(int argc, const char** argv) {
         statsCounters);
     // "language <node or call sign>": what a caller would be spoken to in, and why
     control.commands().addExtension("language",
+        "language                        The languages that the speech can say\n"
         "language <node or call sign>    The language a caller is spoken to in, and why\n",
         [&callerLanguages, languagesOn](const std::vector<std::string>& w, bool) -> std::string {
             if (!languagesOn)
                 return "Caller languages are off (AMP_PARROT_LANGUAGES_FILE)";
+            if (w.empty())
+                return callerLanguages.speechSummary();
             if (w.size() != 1)
-                return "Usage: language <node number or call sign>";
+                return "Usage: language [<node number or call sign>]";
             return callerLanguages.describe(w[0]);
         });
     control.startFromEnv("/run/asl-parrot/control.sock");
