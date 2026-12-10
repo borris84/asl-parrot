@@ -75,6 +75,26 @@ falls back says why:
 A URL of `OFF` means the file isn't fetched, and the one that is there is used. Until
 a file has been fetched (a few seconds after the start), callers get the default.
 
+A download that fails is tried again after a minute, then twice as long each time
+(up to an hour for the node list, six hours for the country file), and the log says
+why. A download that isn't the file never replaces the one that's there.
+
+**country-files.com turns some servers away** (data-center addresses, ex: Linode),
+sending a web page instead of the file. The log then says:
+
+    Country file not fetched: not a country file (text/html: <!DOCTYPE html> ...); again in 1 min
+
+Download it on another computer and copy it to the parrot; it changes about once a
+month, so a copy is good for a long time:
+
+    curl -fsSL -o cty.dat https://www.country-files.com/cty/cty.dat
+    scp cty.dat root@<parrot>:/var/lib/asl-parrot/cty.dat
+    # on the parrot: chown asl-parrot: /var/lib/asl-parrot/cty.dat; systemctl restart asl-parrot
+
+and set `AMP_CTY_URL=OFF` so that it stops trying (or point it at a copy you keep
+somewhere it can reach). A saved file that isn't a country file is in the log when
+the parrot starts (`Country file: /var/lib/asl-parrot/cty.dat isn't a country file`).
+
 ## The table
 
     {
