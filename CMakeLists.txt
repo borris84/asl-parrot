@@ -90,6 +90,7 @@ add_executable(asl-parrot
   amp-core/src/MultiRouter.cpp
   amp-core/src/KerchunkFilter.cpp
   amp-core/src/Poker.cpp
+  amp-core/src/NodeStats.cpp
   amp-core/src/TTSService.cpp
   amp-core/src/Loudness.cpp
   amp-core/src/ElevenLabsTTS.cpp

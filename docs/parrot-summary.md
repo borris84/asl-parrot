@@ -52,6 +52,8 @@ Anything in `{braces}` is replaced:
 | `{pl_hz}`, `{pl_db}` | The PL tone's frequency ("100 point 0") and level |
 | `{dcs_code}`, `{dcs_inverted}`, `{dcs_db}` | The DCS code ("0 2 3"), ", inverted" or nothing, and its level |
 | `{node}` | The caller's node number, a digit at a time ("6 1 0 5 7") |
+| `{app}` | The software that the caller's node runs: "ASL3", "HamVoIP", "Ampersand" (see [What the node runs](#what-the-node-runs)) |
+| `{app_version}` | The version that the node reports, as it reports it ("3.10.9", "hamvoip 1.7.1 01/22/2022") |
 | `{{` and `}}` | A `{` or `}` in the text |
 
 The words in these values are blocks too, so they can be changed (or translated:
@@ -68,7 +70,10 @@ see [parrot-languages.md](parrot-languages.md)). Only the first phrase of each i
 | `value.codec.slin16`, `.ulaw`, `.slin8`, `.slin48`, `.g722`, `.g726`, `.gsm`, `.opus` | "16K linear", "8K mew law"... | `{codec}` |
 
 A phrase that uses something there isn't (like `{pl_hz}` when there was no PL
-tone) says nothing at all, so a block can be left out when it doesn't apply. A 
+tone) says nothing at all, so a block can be left out when it doesn't apply. 
+With a `?` (`{app?}`, `{node?}`) a value that isn't there is just left out, and 
+the rest of the phrase is still said: "Your {app?} node is registered." is "Your
+ASL3 node is registered." or "Your node is registered." A 
 block that isn't in the summary is never said: that's how the word "playback" can 
 be put back if you want it:
 
@@ -112,6 +117,8 @@ built-in blocks:
 | `greeting.appNotAuthenticated` | "App user not authenticated." |
 | `greeting.codec` | "CODEC is {codec}." (`{codec}`: "16K linear", "8K mew law", "G 722", "Opus", ...) |
 | `greeting.ready` | "Ready to record." |
+| `version` | "Your {app?} node reports version {app_version}." (DTMF 5) |
+| `version.unknown` | "Your node isn't reporting its version to AllStarLink." (DTMF 5, when it isn't) |
 
 `{greeting.status}` is whichever one of `greeting.unregistered`, `greeting.ping`,
 `greeting.unreachable`, `greeting.testFailed`, `greeting.appAuthenticated` or 
@@ -156,6 +163,59 @@ are themselves lists, so the variations multiply:
         "greeting.ready": "{go} {when}",
         "go": [ "Go ahead.", "Okay.", "All set." ],
         "when": [ "Talk when you're ready.", "I'm listening.", "" ] } }
+
+## What the node runs
+
+With the network test (`AMP_NET_TEST_BIND_ADDR4`), the parrot also asks the 
+AllStarLink stats what a registered caller's node reports (never for app users: 
+an app has no stats, and DTMF 5 does nothing for them): the version of the 
+software that it runs. `{app}` is its name and `{app_version}` the version, in 
+the greeting and in what DTMF 5 says (`version`). When the node isn't registered,
+isn't reporting to the stats (nothing in the last 15 minutes), sends no version, 
+or the stats don't answer in 2.5 seconds, they aren't there: a phrase with `{app}`
+says nothing, and `{app?}` is left out. Each call logs what it got:
+
+    Node 506314 reports version 3.10.9 to the stats server
+    Node 506320 version not known: its stats are 4000 min old
+
+For example, so that the name is said when it is known and nothing is made of it
+when it isn't:
+
+    { "blocks": {
+        "greeting.ping": [ "Your {app?} node is registered. Ping time {ping_ms} milliseconds.",
+                           "Your {app?} node {node} is registered and reachable." ],
+        "greeting.unreachable": "Your {app?} node is registered, but unreachable.",
+        "version": "Your {app?} node reports version {app_version}." } }
+
+Or a phrase of its own that is only said when the name is known:
+
+    { "blocks": {
+        "greeting": "{greeting.status} {app.said} {greeting.codec} {greeting.ready}",
+        "app.said": [ "Running {app}, I see.", "Nice, an {app} node." ] } }
+
+Which software a version is comes from rules, tried in order: a regular expression
+for the version, and the name to say. These are built in:
+
+| Version | `{app}` |
+|---|---|
+| starts with `hamvoip` ("hamvoip-1.7.1-01/22/2022") | HamVoIP |
+| a date, like 2026.12.16 | Ampersand |
+| 3.x.y ("3.10.9": app_rpt's version in ASL3) | ASL3 |
+
+Others go in the file, under `apps`, and are tried first (so they can also change
+how a built-in one is said):
+
+    { "apps": [
+        { "match": "^qso1", "name": "QSO1" },
+        { "match": "^hamvoip", "name": "Ham VoIP" } ] }
+
+A version that no rule knows has no `{app}`, but `{app_version}` is still there 
+(DTMF 5 says it). The log line above shows what each node sends. The rules aren't
+translated: the names are said as they are, in every language.
+
+To turn the question off: `AMP_PARROT_STATS_API_URL=OFF` (it is 
+`https://stats.allstarlink.org/api/stats/` by default; the node number goes at the
+end).
 
 ## How long it waits before it speaks
 

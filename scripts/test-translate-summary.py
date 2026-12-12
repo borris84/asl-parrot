@@ -79,5 +79,18 @@ check(tries == [6, 1] and doc5["blocks"]["measurements"] == "FR({peak}, {average
 check(ts.placeholders("a {{ {b} }} {pause:500}") == ["{b}", "{pause:500}"], "{{ and }} aren't placeholders")
 check(ts.translation_path("/etc/parrot-summary.json", "fr") == "/etc/parrot-summary.fr.json", "where it goes")
 
+check(ts.placeholders("Your {app?} node, {app_version}") == ["{app?}", "{app_version}"], "{app?} is a placeholder")
+check(ts.check("Your {app?} node.", "Votre nœud {app}.") is not None, "losing the ? is refused")
+
+# --existing: the translations next to the summary file
+import tempfile
+d = tempfile.mkdtemp()
+for n in ("parrot-summary.json", "parrot-summary.fr.json", "parrot-summary.de.json",
+          "parrot-summary.en.json", "parrot-summary.fr.json.tmp", "other.es.json", "parrot-summary.pt-br.json"):
+    open(os.path.join(d, n), "w").close()
+check(ts.existing_languages(os.path.join(d, "parrot-summary.json")) == ["de", "fr"],
+      "--existing finds fr and de (%s)" % ts.existing_languages(os.path.join(d, "parrot-summary.json")))
+check(ts.existing_languages(os.path.join(d, "none", "parrot-summary.json")) == [], "no folder: none")
+
 print("translate-summary tests: %s" % ("all passed" if fails == 0 else "%d failed" % fails))
 sys.exit(1 if fails else 0)

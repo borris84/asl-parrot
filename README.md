@@ -45,6 +45,11 @@ it starts and stops without a click. `AMP_PARROT_CAL_TONE_HZ`, `AMP_PARROT_CAL_T
 and `AMP_PARROT_CAL_TONE_SEC` change it (for example 1004 Hz, the telephone test
 frequency, which doesn't line up with the 8 kHz samples the way 1000 Hz does).
 Any other DTMF command stops it.
+* DTMF 5 says the version of the software that your node runs, as it reports it to
+the AllStarLink stats ("Your ASL3 node reports version 3.10.9."), or that it isn't 
+reporting one. The parrot asks the stats for it with the network test, for registered
+nodes only (`AMP_PARROT_STATS_API_URL`, `OFF` not to ask). The greeting can say it 
+too: see `{app}` in [docs/parrot-summary.md](docs/parrot-summary.md).
 * DTMF 0 joins the listen channel (when `AMP_PARROT_LISTEN=ON`): you hear every
 parrot session (the parrot's output and each caller's live audio) and the other
 listeners, and can talk to the other listeners but not to the parrot callers. 

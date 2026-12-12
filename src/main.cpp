@@ -183,6 +183,17 @@ int main(int argc, const char** argv) {
     }
     bridge10.setParrotSummaryFile(getenv("AMP_PARROT_SUMMARY_FILE"));
 
+    // What software a caller's node runs, from what it reports to the stats
+    // server (asked with the network test)
+    {
+        const char* url = getenv("AMP_PARROT_STATS_API_URL");
+        const std::string u = url != 0 && url[0] != 0 ? url : "https://stats.allstarlink.org/api/stats/";
+        if (u != "OFF") {
+            bridge10.setParrotStatsApiUrl(u.c_str());
+            log.info("Caller's software from the stats: %s<node>", u.c_str());
+        }
+    }
+
     // The language each caller is spoken to in, from their call sign: a node's
     // call sign is in AllStarLink's list of nodes, and a call sign's country in
     // AD1C's country file (both fetched now and then). Nothing is fetched

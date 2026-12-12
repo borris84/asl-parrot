@@ -2,6 +2,8 @@
 """Makes the parrot's summary file in other languages, with Claude.
 
     asl-parrot-translate [options] <language> [<language> ...]
+    asl-parrot-translate [options] --existing
+
 
 (translate-summary.py in the source; the release installs it as asl-parrot-translate.)
 
@@ -24,6 +26,11 @@ Needs the Anthropic Python SDK (pip install anthropic) and an API key
 (ANTHROPIC_API_KEY, or an "ant auth login" profile).
 
 Options:
+    --existing         Every language that has a translation already (the
+                       parrot-summary.<language>.json files next to the summary
+                       file), and any others named: after changing the English
+                       (or an update that adds wording), this brings them all
+                       up to date in one go
     --summary <file>   The English summary file (default /etc/parrot-summary.json):
                        the translations go next to it
     --source <file>    What "summary json" printed (default: asl-parrot-rx summary json)
@@ -62,7 +69,11 @@ Rules:
 - Keep every {{placeholder}} in curly braces exactly as it is (same spelling, not \
 translated), the same number of times; move it to where it belongs in the sentence. \
 {{audio}} is where the recording plays, {{pause:500}} is a pause, {{node}} is a node number \
-read a digit at a time, other names are blocks or values filled in later.
+read a digit at a time, {{app}} is the name of the software a node runs ("ASL3", \
+"HamVoIP") and {{app_version}} its version, other names are blocks or values filled in \
+later. A name ending in ? ({{app?}}) is one that may be left out: keep the ?, and write \
+the sentence so that it reads well with or without it ("Your {{app?}} node" is "Your \
+ASL3 node" or "Your node").
 - Keep every [tag] in square brackets exactly as it is, in English, in the same place \
 in the phrase (they tell the voice how to speak: [excited], [Australian accent]...).
 - "{{{{" and "}}}}" are literal braces: keep them.
@@ -204,11 +215,29 @@ def translation_path(summary, language):
     return "%s.%s%s" % (stem, language, ext)
 
 
+def existing_languages(summary):
+    """The languages that have a translation next to the summary file, sorted."""
+    stem, ext = os.path.splitext(summary)
+    folder = os.path.dirname(stem) or "."
+    base = os.path.basename(stem)
+    found = []
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return []
+    for n in names:
+        m = re.fullmatch(re.escape(base) + r"\.([a-z]{2,3})" + re.escape(ext), n)
+        if m and m.group(1) != "en":
+            found.append(m.group(1))
+    return sorted(found)
+
+
 def main(argv):
     summary = "/etc/parrot-summary.json"
     source_file = None
     model = MODEL
     everything = False
+    existing = False
     languages = []
     args = list(argv)
     while args:
@@ -224,11 +253,21 @@ def main(argv):
             model = args.pop(0)
         elif a == "--all":
             everything = True
+        elif a == "--existing":
+            existing = True
         elif a.startswith("-"):
             print("Unknown option " + a, file=sys.stderr)
             return 2
         else:
             languages.append(a.lower())
+    if existing:
+        have = existing_languages(summary)
+        if not have and not languages:
+            print("There are no translations next to %s (parrot-summary.<language>.json)" % summary,
+                  file=sys.stderr)
+            return 1
+        print("Translations there are: %s" % (", ".join(have) or "none"))
+        languages = sorted(set(languages) | set(have))
     if not languages:
         print(__doc__)
         return 2
@@ -251,6 +290,7 @@ def main(argv):
             return 1
 
     translate = claude_translator(model)
+    failed = []
     for language in languages:
         path = translation_path(summary, language)
         old = None
@@ -260,14 +300,19 @@ def main(argv):
         try:
             doc, n = translate_doc(source, old, language, translate, everything)
         except Exception as e:
+            # (the others are still done)
             print("%s: %s" % (language, e), file=sys.stderr)
-            return 1
+            failed.append(language)
+            continue
         tmp = path + ".tmp"
         with open(tmp, "w") as f:
             json.dump(doc, f, ensure_ascii=False, indent=2)
             f.write("\n")
         os.replace(tmp, path)
         print("%s: %s (%d phrase%s translated)" % (language, path, n, "" if n == 1 else "s"))
+    if failed:
+        print("Not done: %s (run it again for them)" % ", ".join(failed), file=sys.stderr)
+        return 1
     return 0
 
 

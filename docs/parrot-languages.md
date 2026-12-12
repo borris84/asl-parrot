@@ -167,6 +167,20 @@ and run it there with `--source` that file and `--summary` where to put them
 (`--summary ./parrot-summary.json` writes `./parrot-summary.fr.json`), then copy
 them to the parrot.
 
+After an update that adds wording to the parrot (new blocks), or after you change
+your summary file, the translations aren't whole until they are made again
+(callers who speak them get English until then). `--existing` does every language
+that already has a translation, in one go, and only the blocks that are new or
+changed are sent to Claude:
+
+    $ sudo asl-parrot-translate --existing
+    Translations there are: de, es, fr, ja
+    de: /etc/parrot-summary.de.json (5 phrases translated)
+    ...
+
+Languages can be named with it too (`--existing it` adds Italian). If one of them 
+fails, the others are still done, and it says which to run again.
+
 Each phrase keeps its `{placeholders}` and `[tags]` (checked: a translation that
 loses one is asked for again, and then refused), and the variations of a block
 stay variations. **Read what it wrote** before you use it; change anything you
