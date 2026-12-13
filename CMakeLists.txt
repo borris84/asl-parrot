@@ -94,6 +94,8 @@ add_executable(asl-parrot
   amp-core/src/TTSService.cpp
   amp-core/src/Loudness.cpp
   amp-core/src/ElevenLabsTTS.cpp
+  amp-core/src/SpeechCache.cpp
+  amp-core/src/SpeechPieces.cpp
   amp-core/src/ProgramUtils.cpp
   kc1fsz-tools-cpp/src/Common.cpp
   kc1fsz-tools-cpp/src/TaggedBuffer.cpp

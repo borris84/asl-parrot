@@ -249,3 +249,22 @@ For a half-second pause between the recording and the numbers:
 
 ElevenLabs' voice can be made faster or slower with `AMP_ELEVENLABS_SPEED`
 (0.7 to 1.2, in `/etc/asl-parrot.env`).
+
+## What ElevenLabs is paid for
+
+Speech from ElevenLabs is kept on disk (`/var/cache/asl-parrot`, up to 1 GB), so the
+same words are paid for only once, also after a restart. It is asked for a sentence or
+a clause (up to a comma) at a time, and the pieces are joined with a short pause:
+"Peak is minus 8db," and "Average is minus 23db." are each paid for once, whatever
+numbers they come with, and so are the greeting's sentences ("Parrot connected.",
+"CODEC is Opus.", "I'm listening."). In two days of a busy parrot this would have
+cut what was paid for by about 89%. The log says where each phrase came from:
+
+    TTS from ElevenLabs (3 pieces, 2 said before): -27.1 LUFS, +4.1 dB to -23.0 LUFS
+
+`AMP_TTS_PIECES=SENTENCES` cuts only at the end of sentences, and `OFF` asks for the
+whole text at once (the voice flows best across it, but each new combination of
+numbers is paid for). `AMP_TTS_CACHE_DIR` and `AMP_TTS_CACHE_MB` set where the speech
+is kept and the most it may take (see `/etc/asl-parrot.env`). Changing the voice, the
+model or the speed asks for everything again; the old pieces are deleted as room is
+needed.
