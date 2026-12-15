@@ -50,6 +50,13 @@ the AllStarLink stats ("Your ASL3 node reports version 3.10.9."), or that it isn
 reporting one. The parrot asks the stats for it with the network test, for registered
 nodes only (`AMP_PARROT_STATS_API_URL`, `OFF` not to ask). The greeting can say it 
 too: see `{app}` in [docs/parrot-summary.md](docs/parrot-summary.md).
+* DTMF 6 is a real time echo: the parrot says "Real time echo mode." and then sends
+back whatever you send it, as it arrives, with nothing recorded and nothing said
+about it. It comes back about 80 ms later (a 60 ms jitter buffer, 
+`AMP_PARROT_ECHO_JITTER_MS`, and up to 20 ms more). DTMF 6 again says "Back to the
+parrot." and the parrot records and plays back again. The words are the `echo` and
+`parrot.back` blocks of the summary file. `AMP_PARROT_ECHO=OFF` turns it off. The
+session limit goes on counting in the echo.
 * DTMF 0 joins the listen channel (when `AMP_PARROT_LISTEN=ON`): you hear every
 parrot session (the parrot's output and each caller's live audio) and the other
 listeners, and can talk to the other listeners but not to the parrot callers. 
@@ -59,8 +66,8 @@ The parrot audio is ducked (`AMP_PARROT_LISTEN_DUCK_DB`, default 20 dB) while
 a listener talks. A caller joining hears only the prompt
 (`AMP_PARROT_LISTEN_PROMPT`) and joins the channel when it ends, so the prompt
 isn't lost under the activity. There is no session limit on the listen channel. DTMF 0 again
-goes back to the parrot (`AMP_PARROT_LISTEN_EXIT_PROMPT` is said, default "Back to
-the parrot."), and the session limit starts again. Listeners aren't in the Icecast
+goes back to the parrot (the `parrot.back` block is said, "Back to the parrot.",
+or `AMP_PARROT_LISTEN_EXIT_PROMPT` if it's set), and the session limit starts again. Listeners aren't in the Icecast
 stream unless `AMP_PARROT_LISTEN_STREAM=ON`, which adds what they say (not what
 they hear: the parrot sessions are in the stream already).
 * Says how the level is from the average (the loudest second's RMS,

@@ -119,6 +119,8 @@ built-in blocks:
 | `greeting.ready` | "Ready to record." |
 | `version` | "Your {app?} node reports version {app_version}." (DTMF 5) |
 | `version.unknown` | "Your node isn't reporting its version to AllStarLink." (DTMF 5, when it isn't) |
+| `echo` | "Real time echo mode." (DTMF 6: then the echo starts) |
+| `parrot.back` | "Back to the parrot." (DTMF 6 again, or DTMF 0 out of the listen channel when `AMP_PARROT_LISTEN_EXIT_PROMPT` isn't set) |
 
 `{greeting.status}` is whichever one of `greeting.unregistered`, `greeting.ping`,
 `greeting.unreachable`, `greeting.testFailed`, `greeting.appAuthenticated` or 
@@ -126,7 +128,8 @@ built-in blocks:
 network test: without `AMP_NET_TEST_BIND_ADDR4`). The network test pokes the node 
 up to three times, so one lost packet doesn't make it unreachable. `{node}` 
 works here too. A block set to `""` says nothing, and if `greeting.connected` 
-or `greeting` says nothing the parrot goes straight on. (Pauses and
+or `greeting` says nothing the parrot goes straight on (and if `echo` says
+nothing, the echo starts at once). (Pauses and
 `{audio}` don't do anything in the greeting.)
 
 Some ways to vary it:

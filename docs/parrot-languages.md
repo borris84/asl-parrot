@@ -196,5 +196,7 @@ in the same voice. A model that doesn't take `language_code` gets the text
 without it (it is in the language anyway), and the log says so once. If
 ElevenLabs can't be reached, Piper says the English instead.
 
-Only the parrot's greeting and the summary of a recording are translated; other
-announcements (the listen channel, the session limit's goodbye) are in English.
+Only the parrot's greeting, the summary of a recording and the blocks of the
+summary file (DTMF 5's version, DTMF 6's echo and "Back to the parrot.") are
+translated; other announcements (the listen channel's prompt, the session limit's
+goodbye) are in English.

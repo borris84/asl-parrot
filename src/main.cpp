@@ -355,6 +355,23 @@ int main(int argc, const char** argv) {
             log.info("Parrot session limit: %u seconds", sec);
     }
 
+    // The real time echo (DTMF 6): on unless OFF, and its jitter buffer
+    {
+        const char* e = getenv("AMP_PARROT_ECHO");
+        const bool on = !(e && strcmp(e, "OFF") == 0);
+        const char* j = getenv("AMP_PARROT_ECHO_JITTER_MS");
+        int ms = (j && j[0]) ? atoi(j) : 60;
+        if (ms < 20 || ms > 1000) {
+            log.error("AMP_PARROT_ECHO_JITTER_MS=%s isn't from 20 to 1000: 60 is used", j);
+            ms = 60;
+        }
+        bridge10.setParrotEcho(on, (unsigned)ms);
+        if (on)
+            log.info("Parrot real time echo (DTMF 6): jitter buffer %d ms", ms);
+        else
+            log.info("Parrot real time echo (DTMF 6): off");
+    }
+
     // The calibration tone (DTMF 4): frequency, peak level in dBFS, how long at most
     {
         const char* h = getenv("AMP_PARROT_CAL_TONE_HZ");
