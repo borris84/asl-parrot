@@ -52,6 +52,7 @@
 #include "LineIAX2.h"
 #include "ManagerTask.h"
 #include "EventLoop.h"
+#include "Transcoder_Opus.h"
 #include "Bridge.h"
 #include "NodeControl.h"
 #ifdef AMP_ICECAST
@@ -118,6 +119,17 @@ int main(int argc, const char** argv) {
     log.info("KC1FSZ ASL Parrot");
     log.info("Powered by the Ampersand ASL Project https://github.com/Ampersand-ASL");
     log.info("Version %s", VERSION);
+
+    // Opus encoders: complexity (CPU) and bitrate, for every call
+    {
+        std::string err;
+        if (!kc1fsz::Transcoder_Opus::configureFromEnv(err))
+            log.error("%s (Opus keeps complexity %d, %d bps)", err.c_str(),
+                kc1fsz::Transcoder_Opus::getDefaultComplexity(), kc1fsz::Transcoder_Opus::getDefaultBitrate());
+        else
+            log.info("Opus encoding: complexity %d, %d bps", kc1fsz::Transcoder_Opus::getDefaultComplexity(),
+                kc1fsz::Transcoder_Opus::getDefaultBitrate());
+    }
     if (getenv("AMP_NET_TEST_BIND_ADDR4") != 0)
         log.info("Bind interface for network tests: %s", getenv("AMP_NET_TEST_BIND_ADDR4"));
 
