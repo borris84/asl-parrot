@@ -199,7 +199,7 @@ int main(int argc, const char** argv) {
     // server (asked with the network test)
     {
         const char* url = getenv("AMP_PARROT_STATS_API_URL");
-        const std::string u = url != 0 && url[0] != 0 ? url : "https://stats.allstarlink.org/api/stats/";
+        const std::string u = url != 0 && url[0] != 0 ? url : "https://api.allstarlink.org/v1/stats/";
         if (u != "OFF") {
             bridge10.setParrotStatsApiUrl(u.c_str());
             log.info("Caller's software from the stats: %s<node>", u.c_str());

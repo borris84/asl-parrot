@@ -51,7 +51,8 @@ void service_thread(Log* l, const char* version, amp::StatsCounters* counters) {
     registerTask.configure(getenv("AMP_ASL_REG_URL"), getenv("AMP_NODE0_NUMBER"), 
         getenv("AMP_NODE0_PASSWORD"), atoi(getenv("AMP_IAX_PORT")));
 
-    StatsTask statsTask(log, clock, version);
+    // (the stats say which program it is too: "asl-parrot-2026.12.28")
+    StatsTask statsTask(log, clock, (std::string("asl-parrot-") + version).c_str());
     statsTask.configure(getenv("AMP_ASL_STAT_URL"), getenv("AMP_NODE0_NUMBER"));
     statsTask.setCounters(counters);
     // How often the full report goes out (ASL: 60 by default, 30 at the least)

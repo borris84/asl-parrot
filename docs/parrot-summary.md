@@ -202,7 +202,7 @@ for the version, and the name to say. These are built in:
 | Version | `{app}` |
 |---|---|
 | starts with `hamvoip` ("hamvoip-1.7.1-01/22/2022") | HamVoIP |
-| a date, like 2026.12.16 | Ampersand |
+| starts with `amp-hub-`, `amp-server-`, `amp-win-`, `amp-mac-` or `asl-parrot-` ("amp-server-2026.12.28"), or only a release, like 2026.12.16 | Ampersand |
 | 3.x.y ("3.10.9": app_rpt's version in ASL3) | ASL3 |
 
 Others go in the file, under `apps`, and are tried first (so they can also change
@@ -217,7 +217,7 @@ A version that no rule knows has no `{app}`, but `{app_version}` is still there
 translated: the names are said as they are, in every language.
 
 To turn the question off: `AMP_PARROT_STATS_API_URL=OFF` (it is 
-`https://stats.allstarlink.org/api/stats/` by default; the node number goes at the
+`https://api.allstarlink.org/v1/stats/` by default; the node number goes at the
 end).
 
 ## How long it waits before it speaks
