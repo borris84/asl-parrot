@@ -441,6 +441,9 @@ int main(int argc, const char** argv) {
         0, LINE_ID_BRIDGE, PUBLIC_USER,
         iaxCallSpace, MAX_CALLS);
     router.addRoute(&iax2Channel1, LINE_ID_IAX);
+    // Callers who don't hear each other aren't told who else is here
+    iax2Channel1.setLinkListAllowed([&bridge10](unsigned callId) { 
+        return bridge10.isWithOthers(LINE_ID_IAX, callId); });
     //iax2Channel0.setTrace(true);
     iax2Channel1.setPrivateKey(getenv("AMP_PRIVATE_KEY"));
     iax2Channel1.setASLDNSRoot(getenv("AMP_ASL_DNS_ROOT"));

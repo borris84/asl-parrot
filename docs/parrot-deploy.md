@@ -153,6 +153,10 @@ set `AMP_PARROT_MODE=CONFERENCE`. In this mode, all callers will be able
 to hear the record/play tests of all other callers, except for the initial 
 greeting which can only be heard by the caller.
 
+Callers who are on their own (the normal parrot, and program mode) aren't told who else is 
+connected. Those in the listen channel, and all callers of a conference parrot, are: their node 
+gets the list of the others, as from any AllStarLink node.
+
 After all environment variables are set enable and start the service:
 
     sudo systemctl enable asl-parrot
